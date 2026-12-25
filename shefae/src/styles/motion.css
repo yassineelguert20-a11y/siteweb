@@ -1,0 +1,34 @@
+/* Quiet motion in the drawings and as sections arrive. base.css turns all of it off for people who prefer reduced motion. */
+@keyframes turn { to { transform: rotate(360deg) } }
+@keyframes float { 50% { transform: translateY(-7px) } }
+@keyframes breathe { 50% { transform: scale(1.05) } }
+@keyframes drift { 50% { transform: translateX(9px) } }
+@keyframes twinkle { 50% { opacity: .2; transform: scale(.55) } }
+@keyframes ring { 50% { transform: scale(1.09); opacity: .35 } }
+@keyframes rise { from { opacity: 0; transform: translateY(26px) } }
+@keyframes unveil { from { clip-path: inset(100% 0 0 0 round 999px 999px 0 0) } to { clip-path: inset(0 0 0 0 round 999px 999px 0 0) } }
+
+[class*=a-turn], .a-float, .a-breathe, .a-drift, .a-star, .a-ring, .a-sway { transform-box: fill-box; transform-origin: center }
+.a-turn { animation: turn 140s linear infinite }
+.a-float { animation: float 8s ease-in-out infinite }
+.a-breathe { animation: breathe 7s ease-in-out infinite }
+.a-drift { animation: drift 11s ease-in-out infinite }
+.a-star { animation: twinkle 5s ease-in-out infinite }
+.a-ring { animation: ring 7s ease-in-out infinite }
+.a-sway { transform-origin: 50% 100%; animation: sway 7s ease-in-out infinite } .a-sway:nth-of-type(even) { animation-delay: -3s } .a-sway.low { animation-duration: 10s }
+
+/* Hero: the halo breathes and the signs appear one after another around the moon. */
+.halo { animation: ring 10s ease-in-out infinite } .halo.two { animation-delay: -4s }
+.sign { animation: arrive .8s ease-out backwards }
+.hero-text > * { animation: rise .9s cubic-bezier(.2, .7, .2, 1) backwards } .hero-text > :nth-child(2) { animation-delay: .12s } .hero-text > :nth-child(3) { animation-delay: .24s } .hero-text > :nth-child(4) { animation-delay: .36s }
+
+/* Tests: each question and its answers slide in. */
+.question h2, .question .option { animation: rise .45s cubic-bezier(.2, .7, .2, 1) backwards }
+
+/* Pictures open like an arch and lists rise as they are scrolled into view. Older browsers simply show them. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .doors .arch, .products .arch { animation: unveil linear both; animation-timeline: view(); animation-range: entry 5% entry 75% }
+    .band .sec-head, .services li, .reading-rows li, .door > a > :not(.arch), .product-body, .feature, .articles li, .invite > * { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 50% }
+  }
+}

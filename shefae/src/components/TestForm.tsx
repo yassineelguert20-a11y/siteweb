@@ -44,12 +44,12 @@ export function TestForm({ id, done }: { id: TestId; done: (state: TestState, re
   // The order of the options changes from question to question, so a pattern cannot be guessed.
   const order = item.a.map((_, i) => (i + n) % item.a.length)
   return (
-    <div className="birth">
+    <div className="birth question" key={step}>
       <div className="test-progress"><span>{t.progress(step, COUNT)}</span><progress max={COUNT} value={step} aria-label={t.progress(step, COUNT)} /></div>
       <h2 ref={title} tabIndex={-1}>{item.q}</h2>
       <p className="fine">{t.pick}</p>
-      <div className="options" role="group" aria-label={item.q}>{order.map((i) => (
-        <button key={i} type="button" className="option" aria-pressed={s.answers[n] === i} onClick={() => go(step + 1, { answers: s.answers.map((a, k) => (k === n ? i : a)) })}>{item.a[i]}</button>
+      <div className="options" role="group" aria-label={item.q}>{order.map((i, k) => (
+        <button key={i} type="button" className="option" style={{ animationDelay: `${k * 0.06}s` }} aria-pressed={s.answers[n] === i} onClick={() => go(step + 1, { answers: s.answers.map((a, k) => (k === n ? i : a)) })}>{item.a[i]}</button>
       ))}</div>
       <div className="row"><button type="button" className="btn quiet" onClick={() => go(step - 1)}>{step === 1 ? t.editInfo : t.back}</button></div>
     </div>

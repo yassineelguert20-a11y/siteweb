@@ -18,7 +18,7 @@ export function TestPage({ param }: PageProps) {
     <section className="page-head rose"><div className="wrap checkout">
       <div className="summary">
         <span className={`arch ${id}`}><ArchArt id={artFor(id)} /></span>
-        <div><h1>{product.name}</h1><p>{t.before(price)}</p>
+        <div><h1>{product.name}</h1>
           <h2>{t.includes}</h2><ul className="ticks">{t.items[id].includes.map((x) => <li key={x}>{x}</li>)}</ul><p className="fine">{t.auto}</p></div>
       </div>
       <TestForm key={id} id={id} done={(_, restart) => <>
