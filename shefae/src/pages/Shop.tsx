@@ -8,7 +8,7 @@ export function Shop() {
     <>
       <PageHead tone="rose" title={s.title} lead={s.lead} />
       <section className="band"><div className="wrap">
-        <ProductCards heading="h2" />
+        <ProductCards />
         <p className="fine">{s.payment}</p>
       </div></section>
       <section className="band lavender"><div className="wrap split">
