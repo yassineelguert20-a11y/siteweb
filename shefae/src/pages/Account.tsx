@@ -1,0 +1,129 @@
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useT } from '../i18n'
+import { Link } from '../router'
+import type { BirthInput } from '../services/astrology'
+import { sendReset, setPassword, signIn, signOut, signUp, useAuth } from '../services/auth'
+import { emailLink } from '../services/supabase'
+import { loadProfile, saveProfile } from '../services/profile'
+import { useMembership } from '../services/membership'
+import { PageHead } from '../components/PageHead'
+
+type Mode = 'in' | 'up' | 'reset'
+
+function useSubmit() {
+  const t = useT().account
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<{ text: string; bad: boolean }>({ text: '', bad: false })
+  const run = (action: (data: FormData) => Promise<{ text: string; bad: boolean }>) => async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    setBusy(true); setMessage({ text: '', bad: false })
+    try { setMessage(await action(data)) } catch { setMessage({ text: t.errors.network, bad: true }) }
+    setBusy(false)
+  }
+  return { busy, message, setMessage, run }
+}
+const Status = ({ m }: { m: { text: string; bad: boolean } }) => <p role="status" className={m.bad ? 'error' : ''}>{m.text}</p>
+const Field = ({ id, label, hint, ...rest }: { id: string; label: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) => (
+  <div className="field"><label htmlFor={id}>{label}</label><input id={id} name={id} {...rest} aria-describedby={hint ? `${id}-hint` : undefined} />{hint && <span className="fine" id={`${id}-hint`}>{hint}</span>}</div>
+)
+
+function useErrorText() {
+  const e = useT().account.errors as Record<string, string>
+  return (code: string) => e[code] ?? e.unknown
+}
+
+function AuthForms() {
+  const t = useT().account, err = useErrorText()
+  const [mode, setMode] = useState<Mode>('in')
+  const { busy, message, setMessage, run } = useSubmit()
+  const first = useRef(true)
+  useEffect(() => { if (first.current && emailLink?.error) setMessage({ text: err('otp_expired'), bad: true }); first.current = false }, [])
+  const go = (m: Mode) => { setMode(m); setMessage({ text: '', bad: false }) }
+  const submit = run(async (d) => {
+    const email = String(d.get('email')).trim(), password = String(d.get('password') ?? '')
+    if (!/^\S+@\S+\.\S+$/.test(email)) return { text: t.errors.validation_failed, bad: true }
+    if (mode === 'reset') { const c = await sendReset(email); return c ? { text: err(c), bad: true } : { text: t.resetSent, bad: false } }
+    if (mode === 'in') { const c = await signIn(email, password); return { text: c && err(c), bad: !!c } }
+    if (password.length < 8) return { text: t.errors.weak_password, bad: true }
+    const r = await signUp(email, password, String(d.get('name') ?? '').trim())
+    return r.error ? { text: err(r.error), bad: true } : { text: r.confirm ? t.confirmSent : '', bad: false }
+  })
+  return (
+    <form className="birth" key={mode} noValidate onSubmit={submit}>
+      <h2>{t.modes[mode]}</h2>
+      {mode === 'up' && <Field id="name" label={t.name} type="text" autoComplete="given-name" maxLength={100} />}
+      <Field id="email" label={t.email} type="email" autoComplete="email" dir="ltr" required />
+      {mode !== 'reset' && <Field id="password" label={t.password} type="password" dir="ltr" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} hint={mode === 'up' ? t.passwordHint : undefined} required />}
+      <div className="row"><button className="btn" disabled={busy}>{busy ? t.busy : t.modes[mode]}</button></div>
+      <Status m={message} />
+      <div className="row">
+        {(['in', 'up', 'reset'] as const).filter((m) => m !== mode).map((m) => <button key={m} type="button" className="text-btn" onClick={() => go(m)}>{t.go[m]}</button>)}
+      </div>
+    </form>
+  )
+}
+
+function NewPassword({ done }: { done: () => void }) {
+  const t = useT().account, err = useErrorText()
+  const { busy, message, run } = useSubmit()
+  return (
+    <form className="birth" noValidate onSubmit={run(async (d) => {
+      const p = String(d.get('new-password'))
+      if (p.length < 8) return { text: t.errors.weak_password, bad: true }
+      const c = await setPassword(p)
+      if (!c) done()
+      return { text: c && err(c), bad: !!c }
+    })}>
+      <h2>{t.newPassword}</h2>
+      <Field id="new-password" label={t.password} type="password" dir="ltr" autoComplete="new-password" hint={t.passwordHint} />
+      <div className="row"><button className="btn" disabled={busy}>{t.savePassword}</button></div><Status m={message} />
+    </form>
+  )
+}
+
+function Profile({ id }: { id: string }) {
+  const t = useT(), a = t.account, c = t.chart
+  const [v, setV] = useState<BirthInput | null>(null)
+  const [failed, setFailed] = useState(false)
+  const { busy, message, setMessage, run } = useSubmit()
+  const load = () => { setFailed(false); loadProfile(id).then((p) => (p ? setV(p) : setFailed(true))) }
+  useEffect(load, [id])
+  if (failed) return <p>{a.loadFailed} <button className="text-btn" onClick={load}>{t.journal.retry}</button></p>
+  if (!v) return <p>{t.journal.loading}</p>
+  const set = (p: Partial<BirthInput>) => { setV({ ...v, ...p }); setMessage({ text: '', bad: false }) }
+  return (
+    <form className="birth plainform" noValidate onSubmit={run(async () => {
+      if (v.date && (v.date < '1900-01-01' || Date.parse(v.date) > Date.now())) return { text: c.errors.dateRange, bad: true }
+      return (await saveProfile(id, v)) ? { text: a.saved, bad: false } : { text: a.errors.unknown, bad: true }
+    })}>
+      <Field id="p-name" label={c.name} type="text" autoComplete="given-name" maxLength={100} value={v.name} onChange={(e) => set({ name: e.target.value })} />
+      <div className="field date"><label htmlFor="p-date">{c.date}</label><input id="p-date" type="date" min="1900-01-01" value={v.date} onChange={(e) => set({ date: e.target.value })} /></div>
+      <div className="field time"><label htmlFor="p-time">{c.time}</label><input id="p-time" type="time" disabled={v.timeUnknown} value={v.timeUnknown ? '' : v.time} onChange={(e) => set({ time: e.target.value })} /></div>
+      <div className="check"><input id="p-unknown" type="checkbox" checked={v.timeUnknown} onChange={(e) => set({ timeUnknown: e.target.checked })} /><label htmlFor="p-unknown">{c.unknown}</label></div>
+      <Field id="p-place" label={c.place} type="text" autoComplete="off" maxLength={120} placeholder={c.placePlaceholder} value={v.place} onChange={(e) => set({ place: e.target.value })} />
+      <div className="row"><button className="btn" disabled={busy}>{a.save}</button></div><Status m={message} />
+      <p className="fine">{a.birthNote}</p>
+    </form>
+  )
+}
+
+export function AccountPage() {
+  const t = useT(), a = t.account, { status, account, recovering, endRecovery } = useAuth(), membership = useMembership()
+  const head = (body: ReactNode, lead = a.lead) => <PageHead tone="lavender" title={a.title} lead={lead}>{body}</PageHead>
+  if (status === 'off') return head(<p className="notice">{a.off}</p>)
+  if (status === 'loading') return head(<p>{t.journal.loading}</p>)
+  if (!account) return head(<AuthForms />)
+  if (recovering) return head(<NewPassword done={endRecovery} />, '')
+  return (
+    <>
+      <section className="page-head lavender"><div className="wrap"><div><h1>{a.title}</h1><p className="lead"><bdi dir="ltr">{account.email}</bdi></p></div><button className="btn quiet" onClick={signOut}>{a.signOut}</button></div></section>
+      <section className="band"><div className="wrap split">
+        <div><h2>{t.membership.statusTitle}</h2><p>{t.membership.status[membership]}</p><p><Link className="more" to="membership">{t.membership.learn}</Link></p>
+          <h2 className="gap">{t.journal.title}</h2><p>{t.journal.privacyCloud}</p><p><Link className="more" to="journal">{t.journal.open}</Link></p>
+          <p className="fine gap">{a.deletion} <Link to="contact">{t.nav.contact}</Link></p></div>
+        <div><h2>{a.profile}</h2><p>{a.profileLead}</p><Profile id={account.id} /></div>
+      </div></section>
+    </>
+  )
+}

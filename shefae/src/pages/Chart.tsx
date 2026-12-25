@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useT } from '../i18n'
 import { requestChart, sampleChart, type BirthInput, type Chart } from '../services/astrology'
+import { useAuth } from '../services/auth'
+import { loadProfile } from '../services/profile'
 import { useStoredState } from '../services/storage'
 import { Basics } from '../components/Basics'
 import { BirthForm } from '../components/BirthForm'
@@ -17,6 +19,15 @@ export function ChartPage() {
   const [view, setView] = useState<View>({ kind: 'form' })
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  const { account } = useAuth()
+
+  // Fill an untouched form with the details saved in the account.
+  useEffect(() => {
+    if (!account) return
+    let live = true
+    loadProfile(account.id).then((p) => { if (live && p) setInput((now) => (now.name || now.date || now.time || now.place || now.timeUnknown ? now : p)) })
+    return () => { live = false }
+  }, [account])
 
   useEffect(() => {
     if (view.kind === 'form') return

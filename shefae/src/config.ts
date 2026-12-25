@@ -10,6 +10,12 @@ const httpsUrl = (value: unknown) => {
 const creator = 'https://www.patreon.com/Shefae'
 const membership = 'https://www.patreon.com/cw/Shefae/membership'
 
+/** From VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. Both empty = accounts and messages are off. */
+export const supabaseEnv = {
+  url: String(env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, ''),
+  key: String(env.VITE_SUPABASE_ANON_KEY ?? '').trim(),
+}
+
 export const config = {
   /** Creator page: used by "إدارة اشتراكي". */
   patreonCreatorUrl: httpsUrl(env.PATREON_CREATOR_URL) || creator,

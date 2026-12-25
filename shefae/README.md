@@ -25,16 +25,32 @@ To override the two main links, set these in `.env`, then build again. Only `htt
 
 If they are empty, the links in `src/config.ts` are used.
 
-## Turn on membership verification
+## Supabase: accounts, journal, messages
 
-1. Create an OAuth client on Patreon with redirect address `<PUBLIC_ORIGIN>/api/patreon/callback`.
-2. Fill `PATREON_CLIENT_ID`, `PATREON_CLIENT_SECRET`, `PATREON_CAMPAIGN_ID`, `PUBLIC_ORIGIN`, and `SESSION_SECRET` (32+ random characters).
-3. Set `VITE_API_BASE=/api` and build again. The «تحققي من عضويتي» button appears.
-4. Optional: point a Patreon webhook at `/api/patreon/webhook` and set `PATREON_WEBHOOK_SECRET`.
+Set two variables in Vercel (Settings, Environment Variables) and in a local `.env`, then redeploy:
 
-There is no subscription database: each check asks Patreon and lasts one hour in a signed cookie.
-The flow is tested against simulated Patreon responses, not yet against a live Patreon account.
-Serve premium content only from new `/api` routes that check the session. Never put it in `src/`.
+- `VITE_SUPABASE_URL`: the project URL
+- `VITE_SUPABASE_ANON_KEY`: the publishable key (`sb_publishable_...`). The build stops if a secret key is used.
+
+Without them the site still works: the journal stays in the browser, and accounts and messages say they are off.
+
+`supabase/migrations/20261225_accounts.sql` creates `profiles`, `journal_entries`, `memberships` and `messages` with RLS.
+It is already applied to the live project. `npm test` checks its access rules in a throwaway database.
+
+Before opening sign-up to visitors, in Supabase under Authentication: set the Site URL and redirect URL to the site
+address, and set up custom SMTP (the built-in sender only delivers to the project's own team).
+
+## Patreon membership verification (not switched on)
+
+The site reads `memberships`; the browser can never write it. What remains is a trusted function that:
+
+1. knows which signed-in person asked, and sends her to Patreon (`authorizeUrl` in `server/patreon.mjs`),
+2. asks Patreon for her membership (`checkMembership`, tested with simulated replies),
+3. writes `active` and `expires_at` to `memberships` with the service role.
+
+Keep the Patreon client secret and the service role key in that function's own secrets, never in a `VITE_` variable.
+Serve premium content only from tables or functions that check `memberships`. Never put it in `src/`.
+The cookie sign-in in `server/index.mjs` is an earlier version of the same check and the site no longer uses it.
 
 ## Turn on real birth charts
 
@@ -45,6 +61,6 @@ Choose a provider, set `ASTRO_API_URL` and `ASTRO_API_KEY`, then adjust `toProvi
 
 - `src/i18n/ar/`: every word on the site (interface, articles, readings, signs, daily messages)
 - `src/i18n/index.tsx`: how to add English
-- `src/services/`: moon and sky, chart, membership, journal
+- `src/services/`: moon and sky, chart, accounts, membership, journal
 - `src/components/`, `src/pages/`, `src/styles/` (brand colours at the top of `base.css`)
 - `scripts/sample-chart.mjs`: how the sample chart was computed

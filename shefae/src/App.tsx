@@ -13,13 +13,17 @@ import { Awareness } from './pages/Awareness'
 import { ArticlePage } from './pages/Article'
 import { Readings } from './pages/Readings'
 import { Membership } from './pages/Membership'
+import { AccountPage } from './pages/Account'
+import { Shop } from './pages/Shop'
+import { AuthProvider } from './services/auth'
+import { Contact } from './pages/Contact'
 import { JournalPage } from './pages/Journal'
 
 export type PageProps = { param: string }
 
 const views: Record<Page, ComponentType<PageProps>> = {
   home: Home, chart: ChartPage, love: Love, energy: Energy, awareness: Awareness,
-  article: ArticlePage, readings: Readings, membership: Membership, journal: JournalPage,
+  article: ArticlePage, readings: Readings, membership: Membership, journal: JournalPage, contact: Contact, shop: Shop, account: AccountPage,
 }
 
 function Shell() {
@@ -52,5 +56,5 @@ function Shell() {
 }
 
 export const App = () => (
-  <LocaleProvider><MembershipProvider><JournalProvider><Shell /></JournalProvider></MembershipProvider></LocaleProvider>
+  <LocaleProvider><AuthProvider><MembershipProvider><JournalProvider><Shell /></JournalProvider></MembershipProvider></AuthProvider></LocaleProvider>
 )

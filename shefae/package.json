@@ -8,16 +8,18 @@
     "build": "tsc --noEmit && vite build",
     "build:single": "tsc --noEmit && SINGLE_FILE=1 vite build --outDir dist-single",
     "start": "node --env-file-if-exists=.env server/index.mjs",
-    "test": "node --test server/server.test.mjs"
+    "test": "node --test server/server.test.mjs supabase/rls.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/alexandria": "^6.0.0",
     "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
     "astronomy-engine": "^2.1.19",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

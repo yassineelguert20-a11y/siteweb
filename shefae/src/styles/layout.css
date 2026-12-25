@@ -14,7 +14,7 @@
 .top nav a[aria-current] { font-weight: 600; border-color: var(--brown) }
 .menu-toggle { display: none; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer }
 .menu-toggle svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round }
-@media (max-width: 1020px) {
+@media (max-width: 1160px) {
   .menu-toggle { display: inline-flex }
   .top nav { position: absolute; inset: 100% 0 auto; display: none; flex-direction: column; gap: 0; padding: 8px var(--gutter) 28px; background: var(--lavender); border-bottom: 1px solid var(--line); max-height: calc(100dvh - 72px); overflow: auto }
   .top nav[data-open=true] { display: flex; animation: arrive .25s }

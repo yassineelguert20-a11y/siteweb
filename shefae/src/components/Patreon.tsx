@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { config } from '../config'
 import { useT } from '../i18n'
 import { Link } from '../router'
-import { canVerify, useMembership, verifyUrl } from '../services/membership'
+import { useMembership } from '../services/membership'
 
 /** Opens the configured Patreon page. Never grants access by itself. */
 export function PatreonButton({ kind }: { kind: 'subscribe' | 'manage' }) {
@@ -18,11 +18,6 @@ export function PatreonButton({ kind }: { kind: 'subscribe' | 'manage' }) {
       <span role="status">{note && t.membership.missing}</span>
     </span>
   )
-}
-
-export const VerifyButton = () => {
-  const t = useT()
-  return canVerify ? <a className="btn quiet" href={verifyUrl}>{t.membership.verify}</a> : null
 }
 
 /** Frame around every premium feature: states plainly that verification is required. */

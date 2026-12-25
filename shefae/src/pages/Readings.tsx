@@ -1,7 +1,6 @@
 import { useT } from '../i18n'
 import { Link } from '../router'
 import { PageHead } from '../components/PageHead'
-import { Services } from '../components/Services'
 import { Lock } from '../components/Patreon'
 import { useMembership } from '../services/membership'
 
@@ -10,9 +9,9 @@ export function Readings() {
   return (
     <>
       <PageHead tone="sage" title={p.title} lead={p.lead} />
-      <Services />
       <section className="band"><div className="wrap">
         <div className="sec-head"><h2>{p.onSite}</h2><p>{p.onSiteLead}</p></div>
+        <p className="to-shop"><Link className="btn" to="shop">{t.shop.visit}</Link></p>
         <nav className="jump" aria-label={p.title}>{t.readings.map((r) => <Link key={r.id} to={`readings-${r.id}`}>{r.title}</Link>)}</nav>
         {t.readings.map((r) => (
           <article className="reading-full" id={`readings-${r.id}`} key={r.id}>

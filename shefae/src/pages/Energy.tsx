@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useFormat, useT } from '../i18n'
 import { moonWeek, skyAt } from '../services/sky'
+import { useJournal } from '../services/journal'
 import { DailyPanels } from '../components/DailyPanels'
 import { JournalComposer } from '../components/JournalComposer'
 import { MoonIcon } from '../components/Moon'
@@ -8,7 +9,7 @@ import { PageHead } from '../components/PageHead'
 import { PremiumGate } from '../components/Patreon'
 
 export function Energy() {
-  const t = useT(), e = t.energy, f = useFormat()
+  const t = useT(), e = t.energy, f = useFormat(), { inCloud } = useJournal()
   const now = useMemo(() => new Date(), [])
   const sky = useMemo(() => skyAt(now), [now])
   const week = useMemo(() => moonWeek(now), [now])
@@ -27,7 +28,7 @@ export function Energy() {
           <ul className="plain">{sky.turning.map((q) => <li key={+q.date}>{e.turning(t.daily.phases[q.phase].name, f.moment(q.date))}</li>)}</ul>
         </div>
       </section>
-      <section className="band lavender"><div className="wrap split"><div><h2>{prompt}</h2><p>{t.journal.privacy}</p></div><JournalComposer prompt={prompt} draftKey="energy" /></div></section>
+      <section className="band lavender"><div className="wrap split"><div><h2>{prompt}</h2><p>{inCloud ? t.journal.privacyCloud : t.journal.privacy}</p></div><JournalComposer prompt={prompt} draftKey="energy" /></div></section>
       <section className="band"><div className="wrap"><PremiumGate title={e.personal}>{e.personalText}</PremiumGate></div></section>
     </>
   )

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
 import { Link, type Page } from '../router'
 
-export const navPages = ['home', 'chart', 'love', 'energy', 'awareness', 'readings', 'membership'] as const
+export const navPages = ['home', 'chart', 'love', 'energy', 'awareness', 'readings', 'shop', 'membership', 'account'] as const
 
 export const Mark = () => (
   <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">

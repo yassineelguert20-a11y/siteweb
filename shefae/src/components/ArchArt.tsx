@@ -25,6 +25,31 @@ const art = {
     <path d="M100 240V120" stroke="#6F8062" strokeWidth="4" />
     {leaf(100, 214, -58, '#869878')}{leaf(100, 214, 58, '#6F8062')}{leaf(100, 180, -50, '#869878', .85)}{leaf(100, 180, 50, '#6F8062', .85)}{leaf(100, 150, -40, '#869878', .7)}{leaf(100, 150, 40, '#6F8062', .7)}{leaf(100, 124, 0, '#869878', .8)}
   </>,
+  partner: <>
+    <circle cx="100" cy="86" r="50" fill="#F8F5EF" />
+    <path d="M0 196C60 168 140 168 200 196V240H0Z" fill="#A3B395" />
+    <path d="M58 240C52 190 60 150 92 128M142 240C148 190 140 150 108 128" fill="none" stroke="#6F8062" strokeWidth="3.5" strokeLinecap="round" />
+    {leaf(56, 200, -62, '#869878', .7)}{leaf(144, 200, 62, '#6F8062', .7)}{leaf(64, 164, -40, '#869878', .6)}{leaf(136, 164, 40, '#6F8062', .6)}
+    <path d="M94 132C70 126 62 100 74 82C92 88 102 108 94 132Z" fill="#C99F99" /><path d="M106 132C130 126 138 100 126 82C108 88 98 108 106 132Z" fill="#B8ABCB" /><path d="M100 134C88 116 90 94 100 80C110 94 112 116 100 134Z" fill="#E8D5D2" />
+  </>,
+  palm: <>
+    <circle cx="100" cy="118" r="82" fill="#F8F5EF" opacity=".65" />
+    <g fill="#D9BDB4"><rect x="62" y="76" width="19" height="84" rx="9.5" /><rect x="83" y="56" width="20" height="100" rx="10" /><rect x="105" y="62" width="20" height="96" rx="10" /><rect x="127" y="84" width="17" height="80" rx="8.5" />
+      <path d="M62 142C62 136 144 136 144 144V178C144 206 132 216 128 240H78C74 218 66 208 52 190L34 164C28 154 40 146 48 153L62 166Z" /></g>
+    <path d="M72 162C92 150 116 154 134 146M68 176C92 164 116 178 136 182M84 158C98 176 98 196 88 216" fill="none" stroke="#786B64" strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M103 24a12 12 0 1 0 0 22a15 15 0 0 1 0-22z" fill="#786B64" opacity=".6" />
+  </>,
+  energy: <>
+    <circle cx="100" cy="104" r="66" fill="none" stroke="#F8F5EF" strokeWidth="3" opacity=".7" /><circle cx="100" cy="104" r="46" fill="#F8F5EF" opacity=".55" />
+    <path d="M100 150C74 134 74 92 100 66C126 92 126 134 100 150Z" fill="#E8D5D2" /><path d="M96 152C64 150 48 122 52 96C80 100 98 122 96 152Z" fill="#D3B0AB" /><path d="M104 152C136 150 152 122 148 96C120 100 102 122 104 152Z" fill="#C99F99" />
+    <path d="M94 156C66 166 40 154 30 134C56 128 82 136 94 156Z" fill="#B8ABCB" /><path d="M106 156C134 166 160 154 170 134C144 128 118 136 106 156Z" fill="#A797BE" />
+    <path d="M0 170H200V240H0Z" fill="#A3B395" /><path d="M46 184h108M66 200h68M84 216h32" stroke="#F8F5EF" strokeWidth="3" strokeLinecap="round" opacity=".8" />
+  </>,
+  dreams: <>
+    <path d="M118 40a46 46 0 1 0 28 76a52 52 0 0 1-28-76z" fill="#F8F5EF" />
+    {[[52, 52, 3], [156, 62, 3.5], [40, 112, 2.5], [164, 128, 2.5], [138, 34, 2.5]].map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="#F8F5EF" />)}
+    <path d="M0 178C16 152 48 152 60 168C74 140 118 142 126 168C146 154 182 160 200 182V240H0Z" fill="#F8F5EF" opacity=".75" /><path d="M0 208C30 184 64 190 82 204C112 184 160 188 200 210V240H0Z" fill="#E8D5D2" />
+  </>,
   self: <>
     <path d="M100 42a30 30 0 1 0 0 60a38 38 0 0 1 0-60z" fill="#F8F5EF" transform="rotate(20 100 72)" />
     <path d="M0 146H200V240H0Z" fill="#B8ABCB" opacity=".55" /><path d="M0 140C40 124 70 128 100 136S170 142 200 134V150H0Z" fill="#A3B395" />
