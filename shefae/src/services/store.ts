@@ -16,6 +16,9 @@ export interface OrderView {
 }
 
 // ── Products ──
+/** The short readings behind the "Discover yourself" doors. They have their own section. */
+export const isDoor = (p: { id: string }) => p.id.startsWith('self_')
+
 let cache: Promise<Product[]> | null = null
 const loadProducts = () => (cache ??= (async () => {
   if (!supabase) throw new Error('store is not configured')

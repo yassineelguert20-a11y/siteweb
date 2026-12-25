@@ -8,6 +8,7 @@ const BUCKET = 'store'
 const LINK_SECONDS = 300
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
+const born = { birth: true, required: [], optional: ['questions'] }
 /** What each reading needs. The form is src/components/ReadingForm.tsx. */
 const needs: Record<string, { birth?: boolean; photo?: boolean; required: string[]; optional: string[] }> = {
   chart: { birth: true, required: [], optional: ['questions'] },
@@ -15,6 +16,8 @@ const needs: Record<string, { birth?: boolean; photo?: boolean; required: string
   palm: { photo: true, required: [], optional: ['questions'] },
   energy: { required: ['feeling'], optional: [] },
   dreams: { required: ['dream'], optional: ['feeling'] },
+  self_chart: born, self_love: born, self_work: born, self_discovery: born,
+  self_marriage: { birth: true, required: ['partner_birth'], optional: ['questions'] },
 }
 
 async function unlocked(order: Order) {

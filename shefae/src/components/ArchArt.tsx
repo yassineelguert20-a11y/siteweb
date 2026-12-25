@@ -58,5 +58,7 @@ const art = {
   </>,
 }
 export type ArtId = keyof typeof art
+/** The picture of a product. self_love uses the picture of love, and so on. */
+export const artFor = (id: string): ArtId => { const name = id.replace(/^self_/, ''); return hasArt(name) ? name : 'self' }
 export const hasArt = (id: string): id is ArtId => id in art
 export const ArchArt = ({ id }: { id: ArtId }) => <svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{art[id]}</svg>

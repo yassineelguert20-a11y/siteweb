@@ -5,7 +5,7 @@ import type { PageProps } from '../App'
 import { useAuth } from '../services/auth'
 import { callStore, errorCode, loadPayPal, orderKeys, saveOrder, useProducts, type PayPalButtons, type Product } from '../services/store'
 import { useStoredState } from '../services/storage'
-import { ArchArt, hasArt } from '../components/ArchArt'
+import { ArchArt, artFor } from '../components/ArchArt'
 import { ProductsState } from '../components/BuyLink'
 import { PageHead } from '../components/PageHead'
 import { Price } from '../components/Price'
@@ -93,7 +93,7 @@ export function Checkout({ param }: PageProps) {
   return (
     <section className="page-head rose"><div className="wrap checkout">
       <div className="summary">
-        <span className={`arch ${product.id}`}><ArchArt id={hasArt(product.id) ? product.id : 'self'} /></span>
+        <span className={`arch ${product.id}`}><ArchArt id={artFor(product.id)} /></span>
         <div><h1>{product.name}</h1><p>{product.description}</p>
           {needs && <><h2>{t.after}</h2><ul className="ticks">{needs.map((n) => <li key={n}>{n}</li>)}</ul></>}</div>
       </div>

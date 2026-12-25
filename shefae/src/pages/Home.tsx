@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 import { useFormat, useT } from '../i18n'
 import { Link } from '../router'
 import { skyAt } from '../services/sky'
-import { ArchArt, type ArtId } from '../components/ArchArt'
 import { ArticleList } from '../components/ArticleList'
+import { Doors } from '../components/Doors'
 import { Garden } from '../components/Garden'
 import { HeroSky } from '../components/HeroSky'
 import { DailyPanels } from '../components/DailyPanels'
@@ -39,11 +39,7 @@ export function Home() {
       <section className="band" id="discover">
         <div className="wrap">
           <div className="sec-head"><h2>{h.discover.title}</h2><p>{h.discover.lead}</p></div>
-          <ul className="doors">
-            {h.discover.items.map((d) => (
-              <li key={d.art} className={`door ${d.art}`}><Link to={d.to}><span className="arch"><ArchArt id={d.art as ArtId} /></span><strong>{d.title}</strong><span>{d.text}</span></Link></li>
-            ))}
-          </ul>
+          <Doors />
         </div>
       </section>
 

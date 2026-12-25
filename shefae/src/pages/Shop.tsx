@@ -1,17 +1,18 @@
 import { useT } from '../i18n'
 import { ArchArt, hasArt } from '../components/ArchArt'
 import { BuyLink, ProductsState } from '../components/BuyLink'
+import { Doors } from '../components/Doors'
 import { PageHead } from '../components/PageHead'
 import { Price } from '../components/Price'
-import { useProducts } from '../services/store'
+import { isDoor, useProducts } from '../services/store'
 
 export function Shop() {
-  const s = useT().shop, { products, failed, retry } = useProducts()
+  const { shop: s, home: { discover } } = useT(), { products, failed, retry } = useProducts()
   return (
     <>
       <PageHead tone="rose" title={s.title} lead={s.lead} />
       <section className="band"><div className="wrap">
-        {products ? <ul className="products">{products.map((x) => (
+        {products ? <ul className="products">{products.filter((x) => !isDoor(x)).map((x) => (
           <li key={x.id} id={`shop-${x.id}`} className={`product ${x.id}`}>
             <span className="arch"><ArchArt id={hasArt(x.id) ? x.id : 'self'} /></span>
             <div className="product-body">
@@ -23,6 +24,9 @@ export function Shop() {
         ))}</ul> : <ProductsState failed={failed} retry={retry} />}
         <p className="fine">{s.payment}</p>
       </div></section>
+      {products?.some(isDoor) && <section className="band rose"><div className="wrap">
+        <div className="sec-head"><h2>{discover.title}</h2><p>{discover.lead}</p></div><Doors />
+      </div></section>}
       <section className="band lavender"><div className="wrap split">
         <h2>{s.stepsTitle}</h2>
         <ol className="steps">{s.steps.map((x) => <li key={x.title}><strong>{x.title}</strong><p>{x.text}</p></li>)}</ol>

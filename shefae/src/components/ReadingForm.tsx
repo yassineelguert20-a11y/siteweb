@@ -6,6 +6,7 @@ import { callStore, errorCode, orderKeys } from '../services/store'
 import { useStoredState } from '../services/storage'
 import { supabase } from '../services/supabase'
 
+const born = { birth: true, fields: [{ id: 'questions', long: true, optional: true }] }
 /** What each service asks for. The server checks the same list in supabase/functions/store-order. */
 const forms: Record<string, { birth?: boolean; photo?: boolean; fields: { id: string; long?: boolean; optional?: boolean }[] }> = {
   chart: { birth: true, fields: [{ id: 'questions', long: true, optional: true }] },
@@ -13,6 +14,8 @@ const forms: Record<string, { birth?: boolean; photo?: boolean; fields: { id: st
   palm: { photo: true, fields: [{ id: 'questions', long: true, optional: true }] },
   energy: { fields: [{ id: 'feeling', long: true }] },
   dreams: { fields: [{ id: 'dream', long: true }, { id: 'feeling', long: true, optional: true }] },
+  self_chart: born, self_love: born, self_work: born, self_discovery: born,
+  self_marriage: { birth: true, fields: [{ id: 'partner_birth' }, ...born.fields] },
 }
 const types = ['image/jpeg', 'image/png', 'image/webp']
 const blank = { customer_name: '', birth_date: '', birth_time: '', birth_place: '', time_unknown: false, details: {} as Record<string, string> }
