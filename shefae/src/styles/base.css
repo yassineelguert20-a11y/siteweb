@@ -1,0 +1,62 @@
+/* Brand palette first; the deeper shades below it are derived for text and drawing contrast. */
+:root {
+  color-scheme: light;
+  --ivory: #F8F5EF; --sage: #DCE3D5; --rose: #E8D5D2; --lavender: #DDD6E8; --brown: #786B64;
+  --ink: #453B36; --soft: #655852; --brown-deep: #5E524C; --line: rgb(120 107 100 / .28); --error: #8F3F3A;
+  --head: 'Alexandria Variable', 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --body: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --gutter: max(5vw, 20px); --band: clamp(56px, 8vw, 104px);
+}
+* { box-sizing: border-box; min-width: 0 }
+html { scroll-padding-top: 88px; -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--ivory); color: var(--ink); font: 400 17px/1.85 var(--body); overflow-x: clip }
+h1, h2, h3, p, ul, ol, dl, dd, blockquote { margin: 0; padding: 0 }
+ul, ol { list-style: none }
+h1, h2, h3 { font-family: var(--head); font-weight: 500; line-height: 1.45; text-wrap: balance }
+h1 { font-size: clamp(34px, 4.6vw, 54px); font-weight: 400; line-height: 1.35 }
+h2 { font-size: clamp(25px, 2.8vw, 34px); font-weight: 400 }
+h3 { font-size: 18px }
+strong { font-weight: 600 }
+p { text-wrap: pretty }
+a { color: inherit; text-underline-offset: .35em; text-decoration-thickness: 1px }
+svg { display: block; max-width: 100% }
+button, input, select, textarea { font: inherit; color: inherit }
+:focus-visible { outline: 2.5px solid var(--brown-deep); outline-offset: 3px; border-radius: 4px }
+main:focus, #results-title:focus { outline: none }
+.lead { font-size: clamp(18px, 1.7vw, 21px); color: var(--soft); max-width: 34em }
+.fine { font-size: 14.5px; line-height: 1.8; color: var(--soft); max-width: 46em }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.skip { position: absolute; inset-inline-start: 16px; top: -80px; z-index: 30; background: var(--ivory); border: 1px solid; padding: 8px 16px }
+.skip:focus { top: 12px }
+.row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 8px 26px; border: 1px solid var(--brown-deep); border-radius: 99px; background: var(--brown-deep); color: var(--ivory); font: 500 16px/1.5 var(--head); text-decoration: none; cursor: pointer; transition: background .25s, color .25s }
+.btn:hover { background: var(--ink) }
+.btn.quiet { background: transparent; color: var(--ink); border-color: var(--brown) }
+.btn.quiet:hover { background: var(--ivory) }
+.btn:disabled { opacity: .7; cursor: progress }
+.text-btn { background: none; border: 0; padding: 0; min-height: 44px; text-decoration: underline; text-underline-offset: .35em; cursor: pointer }
+.more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600 }
+
+label { font-weight: 600; font-size: 16px }
+input:not([type=checkbox]), select, textarea { width: 100%; min-height: 52px; padding: 10px 16px; background: #FFFDF9; border: 1px solid rgb(120 107 100 / .55); border-radius: 12px; transition: border-color .2s }
+input::placeholder, textarea::placeholder { color: #80736C; opacity: 1 }
+input:disabled { opacity: .5 }
+input[type=date], input[type=time] { text-align: right; appearance: none }
+textarea { display: block; line-height: 1.9; resize: vertical }
+[aria-invalid=true] { border-color: var(--error) !important }
+input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(--brown-deep) }
+.error { color: var(--error); font-size: 15px }
+
+details { border-top: 1px solid var(--line) }
+summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 0; font: 500 17px/1.6 var(--head); cursor: pointer; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after { content: ''; margin-inline-start: auto; flex: none; width: 9px; height: 9px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .25s }
+details[open] summary::after { transform: rotate(225deg) }
+details > p { padding-bottom: 20px; max-width: 40em }
+.glyph { width: 24px; height: 24px; flex: none }
+
+@keyframes arrive { from { opacity: 0 } }
+@keyframes sway { 50% { transform: rotate(2.2deg) } }
+main > * { animation: arrive .6s ease-out }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
