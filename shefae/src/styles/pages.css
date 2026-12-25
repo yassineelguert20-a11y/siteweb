@@ -170,3 +170,6 @@ input[type=file] { padding: 12px 16px } input[type=file]::file-selector-button {
 
 /* Doors that are for sale */
 .door-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 10px } .door-buy b { font: 500 19px/1.4 var(--head); color: var(--ink) } .door-buy .btn { min-height: 44px; padding: 4px 18px; font-size: 15px } .door a:hover .door-buy .btn { background: var(--brown-deep); color: var(--ivory) }
+
+/* Services prepared by a person */
+.by-human { display: inline-block; margin-top: 8px; padding: 3px 14px; border-radius: 99px; background: var(--lavender); color: var(--ink); font-size: 14px; line-height: 1.7 }

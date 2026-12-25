@@ -12,7 +12,7 @@ export function Services() {
       <div className="sec-head"><h2>{t.shop.listTitle}</h2><p>{t.shop.listLead}</p></div>
       {products ? <ul className="services">{products.filter((x) => !isDoor(x)).map((x) => (
         <li key={x.id}>
-          <div><h3>{x.name}</h3><p>{x.description}</p></div>
+          <div><h3>{x.name}</h3><p>{x.description}</p><span className="by-human">{t.shop.human}</span></div>
           <div className="cost"><strong><Price amount={x.price} currency={x.currency} /></strong><span>{t.shop.once}</span></div>
           <BuyLink product={x} quiet />
         </li>
