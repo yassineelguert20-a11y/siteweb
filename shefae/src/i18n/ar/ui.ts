@@ -2,7 +2,7 @@ export const ui = {
   brand: 'SHE FAE',
   common: {
     skip: 'انتقلي إلى المحتوى', menu: 'القائمة', close: 'إغلاق', mainNav: 'التنقل الرئيسي',
-    newTab: 'يفتح في نافذة جديدة', minutes: (n: number) => `قراءة ${n} دقائق`,
+    newTab: 'يفتح في نافذة جديدة', minutes: (n: number) => (n === 2 ? "قراءة دقيقتين" : `قراءة ${n} دقائق`),
   },
   nav: {
     home: 'الرئيسية', chart: 'خريطتي الفلكية', love: 'الحب والعلاقات', energy: 'طاقة اليوم',
