@@ -8,14 +8,14 @@ import { TestForm } from '../components/TestForm'
 import { useProducts } from '../services/store'
 import type { TestId } from '../services/test'
 
-export function TestPage({ param }: PageProps) {
+export function TestPage({ param, tone = 'rose' }: PageProps & { tone?: 'rose' | 'lavender' }) {
   const all = useT(), t = all.tests, { products, failed, retry } = useProducts()
   const product = products?.find((p) => p.id === param)
-  if (!Object.hasOwn(t.items, param) || (products && !product)) return <PageHead tone="rose" title={all.home.discover.title} lead={all.checkout.unknown}><Link className="btn" to="home">{all.nav.home}</Link></PageHead>
-  if (!product) return <PageHead tone="rose" title={all.home.discover.title}><ProductsState failed={failed} retry={retry} /></PageHead>
+  if (!Object.hasOwn(t.items, param) || (products && !product)) return <PageHead tone={tone} title={all.home.discover.title} lead={all.checkout.unknown}><Link className="btn" to="home">{all.nav.home}</Link></PageHead>
+  if (!product) return <PageHead tone={tone} title={all.home.discover.title}><ProductsState failed={failed} retry={retry} /></PageHead>
   const id = param as TestId, price = all.shop.dollars(product.price)
   return (
-    <section className="page-head rose"><div className="wrap checkout">
+    <section className={`page-head ${tone}`}><div className="wrap checkout">
       <div className="summary">
         <span className={`arch ${id}`}><ArchArt id={artFor(id)} /></span>
         <div><h1>{product.name}</h1>
