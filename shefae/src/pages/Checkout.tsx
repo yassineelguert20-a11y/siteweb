@@ -72,8 +72,8 @@ function Pay({ product, email, onBadEmail }: { product: Product; email: string; 
   return (
     <div className="pay" aria-busy={state !== 'ready'}>
       {settings?.mode === 'sandbox' && <p className="notice test-mode">{t.sandbox}</p>}
-      {state === 'loading' && <p role="status">{t.loading}</p>}
-      {state === 'working' && <p role="status">{t.working}</p>}
+      {state === 'loading' && <p role="status" className="loading">{t.loading}</p>}
+      {state === 'working' && <p role="status" className="loading">{t.working}</p>}
       <div ref={box} hidden={state === 'working'} dir="ltr" />
       <p role="alert" className="error">{message}</p>
       {message && !box.current?.childElementCount && <button className="btn quiet" onClick={() => setAttempt(attempt + 1)}>{t.retry}</button>}

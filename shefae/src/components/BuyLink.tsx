@@ -19,5 +19,5 @@ export function ReadingOffer({ title, children, productId }: { title: string; ch
 }
 export function ProductsState({ failed, retry }: { failed: boolean; retry: () => void }) {
   const t = useT()
-  return failed ? <p role="alert">{t.shop.loadFailed} <button className="text-btn" onClick={retry}>{t.journal.retry}</button></p> : <p role="status">{t.journal.loading}</p>
+  return failed ? <p role="alert">{t.shop.loadFailed} <button className="text-btn" onClick={retry}>{t.journal.retry}</button></p> : <p role="status" className="loading">{t.journal.loading}</p>
 }

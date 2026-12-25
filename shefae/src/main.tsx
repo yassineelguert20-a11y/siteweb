@@ -8,3 +8,4 @@ import './styles/motion.css'
 import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+;(window as { appReady?: () => void }).appReady?.() // lets the opening screen in index.html fade away

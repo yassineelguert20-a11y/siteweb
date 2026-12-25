@@ -7,8 +7,37 @@
 <meta name="description" content="مساحة هادئة لفهم خريطتك الفلكية، واكتشاف أنماط علاقاتك، والعودة إلى ذاتك.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#DDD6E8">
+<style>
+/* Opening screen: the SHE FAE moon. Shown once per visit, never for people who prefer reduced motion. */
+#splash { display: none }
+.opening #splash { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 22px; background: linear-gradient(#DDD6E8, #E8D5D2 70%, #F1E9E2); color: #786B64; pointer-events: none; transition: opacity .7s ease }
+.opening.opened #splash { opacity: 0 }
+#splash svg { width: 132px; height: 132px; overflow: visible }
+#splash .orbit { fill: none; stroke: #786B64; stroke-opacity: .28 }
+#splash .star { fill: #FFFDF6; transform-origin: 50px 50px; animation: splash-turn 3.2s linear infinite }
+#splash .moon { fill: currentColor; animation: splash-in .9s ease-out both }
+#splash .leaf { fill: currentColor; opacity: .55; transform-origin: 50px 58px; animation: splash-leaf .9s .25s cubic-bezier(.2, .7, .2, 1) backwards }
+#splash span { font: 400 20px/1 'Alexandria Variable', 'IBM Plex Sans Arabic', Tahoma, sans-serif; letter-spacing: .32em; margin-right: -.32em; animation: splash-in .9s .3s ease-out both }
+@keyframes splash-turn { to { transform: rotate(360deg) } }
+@keyframes splash-in { from { opacity: 0 } }
+@keyframes splash-leaf { from { opacity: 0; transform: scale(.4) } }
+/* The first page waits behind the screen, so its own entrance is seen. */
+.opening:not(.opened) #root * { animation-play-state: paused !important }
+</style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="orbit" cx="50" cy="50" r="46" /><path class="star" d="M50 -2Q51 3 56 4Q51 5 50 10Q49 5 44 4Q49 3 50 -2Z" /><g transform="translate(24 26) scale(1.55)"><path class="moon" d="M20 4a12.5 12.5 0 1 0 0 24A14 14 0 0 1 20 4z" /></g><g class="leaf"><path transform="translate(24 26) scale(1.55)" d="M18 17c1-5 4-8 10-9-1 6-4 9-10 9zM18 18c4-1 7 0 9 4-4 1-7 0-9-4z" /></g></svg><span dir="ltr">SHE FAE</span></div>
+<script>
+(function () {
+  var root = document.documentElement, seen
+  try { seen = sessionStorage.getItem('shefae.opened'); sessionStorage.setItem('shefae.opened', '1') } catch (e) { seen = '1' }
+  if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  root.classList.add('opening')
+  var done = false, open = function () { if (done) return; done = true; root.classList.add('opened'); setTimeout(function () { root.classList.remove('opening', 'opened') }, 800) }
+  window.appReady = function () { setTimeout(open, Math.max(0, 1100 - performance.now())) }
+  setTimeout(open, 4000) // never keeps anyone waiting longer than this
+})()
+</script>
 <div id="root"></div>
 <script type="module" src="/src/main.tsx"></script>
 </body>

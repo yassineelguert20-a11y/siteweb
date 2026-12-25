@@ -32,7 +32,7 @@ export function OrderList() {
   useEffect(() => { load() }, [load])
   const claim = async () => { for (const id of loose) await callStore('store-order', { action: 'claim', ...orderKeys(id) }).catch(() => {}); setLoose([]); load() }
   if (failed) return <p role="alert">{t.listFailed} <button className="text-btn" onClick={load}>{all.journal.retry}</button></p>
-  if (!rows) return <p role="status">{all.journal.loading}</p>
+  if (!rows) return <p role="status" className="loading">{all.journal.loading}</p>
   return (
     <>
       {loose.length > 0 && <div className="notice move"><p>{t.loose}</p><button className="btn quiet" onClick={claim}>{t.claim}</button></div>}

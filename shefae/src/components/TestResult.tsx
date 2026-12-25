@@ -13,7 +13,7 @@ export function TestSender({ orderId, id, done }: { orderId: string; id: TestId;
     try { await sendTest(orderId, id, s); done() } catch (e) { if (errorCode(e) === 'already_sent') done(); else { setFailed(true); setBusy(false) } }
   }
   useEffect(() => { const s = readTest(id); if (!sent.current && testReady(s, id)) { sent.current = true; send(s) } }, [])
-  if (busy) return <p role="status">{t.writing}</p>
+  if (busy) return <p role="status" className="loading">{t.writing}</p>
   return <><p role="alert" className="error order-note">{failed ? t.failed : ''}</p><TestForm id={id} done={(s) => <><h2>{t.result}</h2><div className="row"><button className="btn" onClick={() => send(s)}>{t.send}</button></div></>} /></>
 }
 

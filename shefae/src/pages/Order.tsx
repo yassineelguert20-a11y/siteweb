@@ -40,7 +40,7 @@ export function OrderPage({ param }: PageProps) {
 
   if (auth === 'off') return <PageHead tone="sage" title={t.title} lead={all.checkout.off} />
   if (error) return <PageHead tone="sage" title={t.title} lead={error === 'not_found' ? t.notFound : t.errors.server}><div className="row"><button className="btn" onClick={load}>{all.journal.retry}</button><Link className="btn quiet" to={auth === 'in' ? 'account' : 'contact'}>{auth === 'in' ? all.nav.account : all.nav.contact}</Link></div></PageHead>
-  if (!view) return <PageHead tone="sage" title={t.title}><p role="status">{all.journal.loading}</p></PageHead>
+  if (!view) return <PageHead tone="sage" title={t.title}><p role="status" className="loading">{all.journal.loading}</p></PageHead>
 
   const { order, reading, files } = view, paid = order.status === 'paid', link = orderLink(id)
   const door = isDoor({ id: order.product_id })
