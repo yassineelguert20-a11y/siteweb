@@ -67,13 +67,17 @@ let sdk: { src: string; ready: Promise<PayPalSdk> } | null = null
 export function loadPayPal(clientId: string, currency: string): Promise<PayPalSdk> {
   const src = 'https://www.paypal.com/sdk/js?' + new URLSearchParams({ 'client-id': clientId, currency, intent: 'capture', components: 'buttons', locale: 'ar_EG', 'disable-funding': 'paylater,credit' })
   if (sdk?.src !== src) {
-    sdk = { src, ready: new Promise<PayPalSdk>((resolve, reject) => {
+    const load = () => new Promise<PayPalSdk>((resolve, reject) => {
       const el = Object.assign(document.createElement('script'), { src, async: true })
-      const fail = () => { sdk = null; el.remove(); reject(new StoreError('paypal_load')) }
+      const fail = () => { el.remove(); reject(new StoreError('paypal_load')) }
       el.onload = () => { const p = (window as { paypal?: PayPalSdk }).paypal; if (p) resolve(p); else fail() }
       el.onerror = fail
       document.head.append(el)
-    }) }
+    })
+    // PayPal's script sometimes fails on a first visit, so try once more before showing an error.
+    const ready = load().catch(() => new Promise((r) => setTimeout(r, 1200)).then(load))
+    sdk = { src, ready }
+    ready.catch(() => { if (sdk?.ready === ready) sdk = null })
   }
   return sdk!.ready
 }
