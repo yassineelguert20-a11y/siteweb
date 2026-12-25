@@ -3,12 +3,12 @@
  * POST { action, order_id, secret?, ... }: view | details | photo | download | cancel | claim
  */
 import { authorizedOrder, db, json, markUnpaid, must, type Order, paypalReady, readJson, Refusal, serve, settle } from '../_shared/store.ts'
+import { isTest, QUESTIONS, validZone, writeResult } from '../_shared/results.ts'
 
 const BUCKET = 'store'
 const LINK_SECONDS = 300
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
-const born = { birth: true, required: [], optional: ['questions'] }
 /** What each reading needs. The form is src/components/ReadingForm.tsx. */
 const needs: Record<string, { birth?: boolean; photo?: boolean; required: string[]; optional: string[] }> = {
   chart: { birth: true, required: [], optional: ['questions'] },
@@ -16,9 +16,10 @@ const needs: Record<string, { birth?: boolean; photo?: boolean; required: string
   palm: { photo: true, required: [], optional: ['questions'] },
   energy: { required: ['feeling'], optional: [] },
   dreams: { required: ['dream'], optional: ['feeling'] },
-  self_chart: born, self_love: born, self_work: born, self_discovery: born,
-  self_marriage: { birth: true, required: ['partner_birth'], optional: ['questions'] },
 }
+
+const isDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d) && d >= '1900-01-01' && Date.parse(d) <= Date.now() + 864e5
+const isTime = (t: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)
 
 async function unlocked(order: Order) {
   if (order.status !== 'paid') return false
@@ -55,16 +56,30 @@ serve(async (req) => {
     case 'details': {
       if (!(await unlocked(order))) throw new Refusal('unpaid', 403)
       const r = await reading(order), need = needs[order.product_id]
-      if (!r || !need) throw new Refusal('not_a_reading')
+      if (!r || !(need || isTest(order.product_id))) throw new Refusal('not_a_reading')
       if (r.status !== 'awaiting_details') throw new Refusal('already_sent', 409)
       const name = text(body.customer_name, 100)
       if (!name) throw new Refusal('incomplete')
       const row: Record<string, unknown> = { customer_name: name }
 
+      // The "Discover yourself" tests: the result is written here, now that the order is paid.
+      if (isTest(order.product_id)) {
+        const date = text(body.birth_date, 10), time = body.time_unknown === true ? null : text(body.birth_time, 5), zone = text(body.zone, 40) || null, partner = text(body.partner_date, 10)
+        const answers = Array.isArray(body.answers) ? body.answers : []
+        if (!isDate(date) || (time !== null && !isTime(time)) || (zone && !validZone(zone)) || (order.product_id === 'self_marriage' && !isDate(partner)) ||
+          answers.length !== QUESTIONS || !answers.every((a) => Number.isInteger(a) && a >= 0 && a < 4)) throw new Refusal('incomplete')
+        const reply = writeResult(order.product_id, name, { date, time, zone, partnerDate: partner || undefined, answers: answers as number[] })
+        const done = must(await db.from('reading_requests').update({ ...row, birth_date: date, birth_time: time, time_unknown: !time, birth_place: text(body.birth_place, 120) || null,
+          details: { answers, zone, ...(partner ? { partner_date: partner } : {}) }, reply, status: 'completed', submitted_at: new Date().toISOString() })
+          .eq('order_id', order.id).eq('status', 'awaiting_details').select('order_id'))
+        if (!done?.length) throw new Refusal('already_sent', 409)
+        return json({ status: 'completed' })
+      }
+      if (!need) throw new Refusal('not_a_reading')
+
       if (need.birth) {
         const date = text(body.birth_date, 10), time = text(body.birth_time, 5), place = text(body.birth_place, 120), unknown = body.time_unknown === true
-        const realDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().startsWith(date)
-        if (!realDate || date < '1900-01-01' || Date.parse(date) > Date.now() + 864e5 || !place || (!unknown && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) throw new Refusal('incomplete')
+        if (!isDate(date) || !place || (!unknown && !isTime(time))) throw new Refusal('incomplete')
         Object.assign(row, { birth_date: date, birth_time: unknown ? null : time, time_unknown: unknown, birth_place: place })
       }
       const given = (body.details ?? {}) as Record<string, unknown>, details: Record<string, string> = {}

@@ -3,7 +3,8 @@ import { useT } from '../i18n'
 import { Link } from '../router'
 import type { PageProps } from '../App'
 import { useAuth } from '../services/auth'
-import { callStore, errorCode, loadPayPal, orderKeys, saveOrder, useProducts, type PayPalButtons, type Product } from '../services/store'
+import { readTest, testReady } from '../services/test'
+import { isDoor, callStore, errorCode, loadPayPal, orderKeys, saveOrder, useProducts, type PayPalButtons, type Product } from '../services/store'
 import { useStoredState } from '../services/storage'
 import { ArchArt, artFor } from '../components/ArchArt'
 import { ProductsState } from '../components/BuyLink'
@@ -89,13 +90,16 @@ export function Checkout({ param }: PageProps) {
 
   if (!products) return <PageHead tone="rose" title={t.title}><ProductsState failed={failed} retry={retry} /></PageHead>
   if (!product) return <PageHead tone="rose" title={t.title} lead={t.unknown}><Link className="btn" to="shop">{all.shop.visit}</Link></PageHead>
-  const needs = (all.reading.needs as Record<string, readonly string[]>)[product.id]
+  // A test result is sold only after the test: without answers there is nothing to write.
+  if (isDoor(product) && !testReady(readTest(product.id), product.id)) return <PageHead tone="rose" title={product.name} lead={all.tests.infoLead}><Link className="btn" to={`test-${product.id}`}>{all.tests.start}</Link></PageHead>
+  const door = isDoor(product) ? all.tests.items[product.id as keyof typeof all.tests.items] : null
+  const needs = door?.includes ?? (all.reading.needs as Record<string, readonly string[]>)[product.id]
   return (
     <section className="page-head rose"><div className="wrap checkout">
       <div className="summary">
         <span className={`arch ${product.id}`}><ArchArt id={artFor(product.id)} /></span>
         <div><h1>{product.name}</h1><p>{product.description}</p>
-          {needs && <><h2>{t.after}</h2><ul className="ticks">{needs.map((n) => <li key={n}>{n}</li>)}</ul></>}</div>
+          {needs && <><h2>{door ? all.tests.includes : t.after}</h2><ul className="ticks">{needs.map((n) => <li key={n}>{n}</li>)}</ul></>}{door && <p className="fine">{all.tests.auto}</p>}</div>
       </div>
       <div className="birth">
         <div className="total"><span>{t.total}</span><strong><Price amount={product.price} currency={product.currency} /></strong><span className="fine">{all.shop.once}</span></div>

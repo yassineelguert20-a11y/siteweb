@@ -12,9 +12,9 @@ export function Doors() {
       {t.home.discover.items.map((d) => {
         const product = products?.find((p) => p.id === d.product)
         return (
-          <li key={d.art} className={`door ${d.art}`}><Link to={product ? `checkout-${product.id}` : d.to}>
+          <li key={d.art} className={`door ${d.art}`}><Link to={product ? `test-${product.id}` : d.to}>
             <span className="arch"><ArchArt id={d.art as ArtId} /></span><strong>{d.title}</strong><span className="door-text">{d.text}</span>
-            {product && <span className="door-buy"><b><Price amount={product.price} currency={product.currency} /></b><span className="btn quiet">{t.shop.buy}</span></span>}
+            {product && <span className="door-buy"><b>{t.tests.resultPrice}: <Price amount={product.price} currency={product.currency} /></b><span className="btn quiet">{t.tests.start}</span></span>}
           </Link></li>
         )
       })}

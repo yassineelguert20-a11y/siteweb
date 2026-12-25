@@ -86,7 +86,7 @@ before(async () => {
     insert into auth.users values ('${A}'), ('${B}');
     create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
-  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
+  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
   writeFileSync(join(dir, 'rest.conf'), `db-uri = "postgres://authenticator@localhost:${PG}/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "${SECRET}"\nserver-port = ${REST}\n`)
   kids.push(spawn(POSTGREST, [join(dir, 'rest.conf')], { stdio: 'ignore' }))
   listen(PP, paypalServer); listen(GATE, gateway)
@@ -222,15 +222,20 @@ test('reading: details, status and reply', async () => {
   v = await call('store-order', { action: 'view', ...o }); assert.equal(v.reading.reply, 'قراءتك'); assert.ok(v.reading.completed_at)
   assert.match((await call('store-order', { action: 'download', ...o, file: 'reply' })).url, /replies\/r1\.pdf\?token=dl&exp=300/)
 })
-test('discover options: 10 USD each, own details form', async () => {
-  const birth = { customer_name: 'سارة', birth_date: '1996-03-02', time_unknown: true, birth_place: 'جدة' }
+test('discover tests: 10 USD each, the result is written only after payment', async () => {
+  const good = { customer_name: 'سارة', birth_date: '1996-03-02', birth_time: '07:20', zone: 'Asia/Riyadh', birth_place: 'جدة، السعودية', partner_date: '1990-07-10', answers: [0, 0, 1, 1, 2, 0] }
   for (const id of ['self_chart', 'self_love', 'self_marriage', 'self_work', 'self_discovery']) {
     assert.equal((await buy(id, 1)).error, 'price_changed', id)
-    const o = await paid(id, 10), send = (details) => call('store-order', { action: 'details', ...o, ...birth, details })
+    const unpaid = await buy(id, 10); assert.equal((await call('store-order', { action: 'details', ...unpaid, ...good })).error, 'unpaid')
+    const o = await paid(id, 10), send = (x) => call('store-order', { action: 'details', ...o, ...good, ...x })
     assert.equal(pp.orders[o.paypal_order_id].unit.amount.value, '10.00')
-    if (id === 'self_marriage') assert.equal((await send({})).error, 'incomplete')
-    assert.equal((await send(id === 'self_marriage' ? { partner_birth: '1990، الرياض' } : {})).status, 'pending', id)
+    for (const bad of [{ answers: [0, 1] }, { answers: [0, 0, 0, 0, 0, 9] }, { birth_date: '1996-02-31' }, { birth_time: '' }, { zone: 'Mars/Base' }, ...(id === 'self_marriage' ? [{ partner_date: '' }] : [])]) assert.equal((await send(bad)).error, 'incomplete', JSON.stringify(bad))
+    assert.equal((await send({})).status, 'completed', id)
+    const v = await call('store-order', { action: 'view', ...o }); assert.equal(v.reading.status, 'completed'); assert.match(v.reading.reply, /^## سارة، أنتِ /); assert.match(v.reading.reply, /لم يكتبها مستشار/); assert.ok(v.reading.completed_at)
+    assert.equal(/undefined|NaN/.test(v.reading.reply), false)
+    assert.equal((await send({ answers: [3, 3, 3, 3, 3, 3] })).error, 'already_sent')
   }
+  const o = await paid('self_love', 10); assert.equal((await call('store-order', { action: 'details', ...o, ...good, birth_time: '', time_unknown: true, zone: '' })).status, 'completed')
 })
 test('palm reading needs a photo really uploaded for that order', async () => {
   const o = await paid('palm', 40), send = (photos) => call('store-order', { action: 'details', ...o, customer_name: 'سارة', photos })

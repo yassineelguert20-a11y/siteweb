@@ -122,20 +122,14 @@
 @media (min-width: 861px) { .hero-sky .low { display: none } } /* these signs sit behind the hills */
 @media (max-width: 600px) { .hero-sky { overflow: visible } .hero-sky text { font-size: 25px } }
 
-/* One-time services */
-.services li { display: grid; grid-template-columns: minmax(0, 1fr) 15em auto; gap: 14px clamp(24px, 4vw, 56px); align-items: center; padding: 24px 0; border-top: 1px solid rgb(120 107 100 / .45) }
-.services h3 { font-size: 22px; font-weight: 400 } .services p { color: var(--soft); max-width: 36em }
 .cost strong { display: block; font: 400 24px/1.5 var(--head) } .cost span { display: block; font-size: 14.5px; line-height: 1.7; color: var(--soft) }
-.services + .fine { margin-top: 24px }
-@media (max-width: 860px) { .services li { grid-template-columns: minmax(0, 1fr) auto } .services li > div:first-child { grid-column: 1 / -1 } }
-@media (max-width: 480px) { .services li { grid-template-columns: minmax(0, 1fr) } .services .btn { justify-self: start } }
 
 /* Shop: two larger products, then three */
 .products { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(48px, 6vw, 80px) clamp(24px, 3.4vw, 48px) }
 .product { grid-column: span 2; display: flex; flex-direction: column; scroll-margin-top: 100px } .product:nth-child(-n+2) { grid-column: span 3 }
 .product .arch { width: 100%; height: auto; aspect-ratio: 200 / 240 }
 .product.partner .arch { background: #EBDCD8 } .product.palm .arch { background: var(--sage) } .product.energy .arch { background: #D3DCCB } .product.dreams .arch { background: #C9BFDB }
-.product-body { display: flex; flex-direction: column; flex: 1; align-items: flex-start; gap: 10px; padding-top: 22px } .product-body p { color: var(--soft); max-width: 34em; flex: 1 } .product h2 { font-size: 25px } .product .btn { margin-top: 6px }
+.product-body { display: flex; flex-direction: column; flex: 1; align-items: flex-start; gap: 10px; padding-top: 22px } .product-body p { color: var(--soft); max-width: 34em; flex: 1 } .product h2, .product h3 { font-size: 25px; font-weight: 400 } .product .btn { margin-top: 6px }
 .products + .fine { margin-top: 56px }
 @media (min-width: 1000px) { .product:nth-child(-n+2) { flex-direction: row; gap: 28px; align-items: center } .product:nth-child(-n+2) .arch { flex: 0 0 50% } .product:nth-child(-n+2) .product-body { flex: 1; padding: 0 } .product:nth-child(-n+2) .product-body p { flex: none } }
 @media (max-width: 860px) { .product { grid-column: span 3 } }
@@ -173,3 +167,14 @@ input[type=file] { padding: 12px 16px } input[type=file]::file-selector-button {
 
 /* Services prepared by a person */
 .by-human { display: inline-block; margin-top: 8px; padding: 3px 14px; border-radius: 99px; background: var(--lavender); color: var(--ink); font-size: 14px; line-height: 1.7 }
+
+/* Consultations on the home page */
+.sec-head.long { display: grid; gap: 14px } .sec-head.long p { max-width: 46em; font-size: 18px; line-height: 2 }
+.band.sage .product.palm .arch, .band.sage .product.energy .arch { background: var(--ivory) }
+.products + .more { margin-top: 56px }
+
+/* The "Discover yourself" tests */
+.test-progress { display: grid; gap: 8px; color: var(--soft); font-size: 15px } .test-progress progress { width: 100%; height: 6px; border: 0; border-radius: 99px; overflow: hidden; background: var(--lavender); appearance: none } .test-progress progress::-webkit-progress-bar { background: var(--lavender) } .test-progress progress::-webkit-progress-value { background: var(--brown); border-radius: 99px } .test-progress progress::-moz-progress-bar { background: var(--brown) }
+.birth h2:focus { outline: none }
+.options { display: grid; gap: 12px } .option { min-height: 56px; padding: 12px 20px; text-align: start; line-height: 1.7; background: #FFFDF9; border: 1px solid rgb(120 107 100 / .55); border-radius: 14px; cursor: pointer; transition: background .2s, border-color .2s } .option:hover { background: var(--lavender) } .option[aria-pressed=true] { background: var(--lavender); border-color: var(--brown-deep) }
+.narrow { max-width: 780px } .result { display: grid; gap: 34px } .result h2 { font-size: clamp(28px, 4vw, 38px); margin-bottom: 10px } .result h3 { font-size: 22px; margin-bottom: 6px } .result p { font-size: 18px; line-height: 2; max-width: 40em } .result section + section { padding-top: 30px; border-top: 1px solid rgb(120 107 100 / .3) }

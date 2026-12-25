@@ -72,3 +72,8 @@ Choose a provider, set `ASTRO_API_URL` and `ASTRO_API_KEY`, then adjust `toProvi
 - `src/services/`: moon and sky, chart, store, accounts, journal
 - `src/components/`, `src/pages/`, `src/styles/` (brand colours at the top of `base.css`)
 - `scripts/sample-chart.mjs`: how the sample chart was computed
+
+## Discover yourself tests
+
+Questions: `src/i18n/ar/tests.ts`. Result texts and planet positions: `supabase/functions/_shared/results.ts` (runs in `store-order` after payment only, never in the browser).
+Option n of every question belongs to profile n of its test.

@@ -3,9 +3,11 @@ import { useFormat, useT } from '../i18n'
 import { Link } from '../router'
 import type { PageProps } from '../App'
 import { useAuth } from '../services/auth'
-import { callStore, errorCode, orderKeys, orderLink, saveOrder, type OrderView } from '../services/store'
+import { isDoor, callStore, errorCode, orderKeys, orderLink, saveOrder, type OrderView } from '../services/store'
 import { PageHead } from '../components/PageHead'
 import { Price } from '../components/Price'
+import { TestSender, TestText } from '../components/TestResult'
+import type { TestId } from '../services/test'
 import { ReadingForm } from '../components/ReadingForm'
 
 const stages = ['awaiting_details', 'pending', 'in_progress', 'completed'] as const
@@ -41,13 +43,14 @@ export function OrderPage({ param }: PageProps) {
   if (!view) return <PageHead tone="sage" title={t.title}><p role="status">{all.journal.loading}</p></PageHead>
 
   const { order, reading, files } = view, paid = order.status === 'paid', link = orderLink(id)
+  const door = isDoor({ id: order.product_id })
   const stage = reading ? stages.indexOf(reading.status) : -1
   return (
     <>
       <section className={`page-head ${paid ? 'sage' : 'rose'}`}><div className="wrap order-head">
         <div>
           <h1>{t.head[order.status]}</h1>
-          <p className="lead">{paid && reading?.status === 'awaiting_details' ? t.nextDetails : t.text[order.status]}</p>
+          <p className="lead">{door && paid ? (reading?.status === 'awaiting_details' ? all.tests.order.need : all.tests.order.paidLead) : paid && reading?.status === 'awaiting_details' ? t.nextDetails : t.text[order.status]}</p>
           {order.mode === 'sandbox' && <p className="notice test-mode">{t.sandbox}</p>}
           {!paid && order.status !== 'refunded' && <div className="row gap-s">
             {(order.status === 'created' || order.status === 'pending') && <button className="btn" disabled={busy} onClick={() => act(() => callStore('paypal-capture-order', orderKeys(id)), load)}>{t.check}</button>}
@@ -63,7 +66,10 @@ export function OrderPage({ param }: PageProps) {
       </div></section>
       <p role="alert" className="error order-note">{note}</p>
 
-      {paid && reading && <section className="band"><div className="wrap split">
+      {paid && reading && door && <section className="band"><div className="wrap narrow">
+        {reading.status === 'completed' ? <TestText text={reading.reply ?? ''} /> : <TestSender orderId={id} id={order.product_id as TestId} done={load} />}
+      </div></section>}
+      {paid && reading && !door && <section className="band"><div className="wrap split">
         <div><h2>{t.progress}</h2>
           <ol className="stages">{stages.map((s, i) => <li key={s} className={i < stage || reading.status === 'completed' ? 'past' : i === stage ? 'now' : ''} aria-current={i === stage ? 'step' : undefined}><strong>{t.stages[s].title}</strong><p>{t.stages[s].text}</p></li>)}</ol></div>
         <div>

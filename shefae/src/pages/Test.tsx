@@ -1,0 +1,32 @@
+import { useT } from '../i18n'
+import { Link } from '../router'
+import type { PageProps } from '../App'
+import { ArchArt, artFor } from '../components/ArchArt'
+import { ProductsState } from '../components/BuyLink'
+import { PageHead } from '../components/PageHead'
+import { TestForm } from '../components/TestForm'
+import { useProducts } from '../services/store'
+import type { TestId } from '../services/test'
+
+export function TestPage({ param }: PageProps) {
+  const all = useT(), t = all.tests, { products, failed, retry } = useProducts()
+  const product = products?.find((p) => p.id === param)
+  if (!Object.hasOwn(t.items, param) || (products && !product)) return <PageHead tone="rose" title={all.home.discover.title} lead={all.checkout.unknown}><Link className="btn" to="home">{all.nav.home}</Link></PageHead>
+  if (!product) return <PageHead tone="rose" title={all.home.discover.title}><ProductsState failed={failed} retry={retry} /></PageHead>
+  const id = param as TestId, price = all.shop.dollars(product.price)
+  return (
+    <section className="page-head rose"><div className="wrap checkout">
+      <div className="summary">
+        <span className={`arch ${id}`}><ArchArt id={artFor(id)} /></span>
+        <div><h1>{product.name}</h1><p>{t.before(price)}</p>
+          <h2>{t.includes}</h2><ul className="ticks">{t.items[id].includes.map((x) => <li key={x}>{x}</li>)}</ul><p className="fine">{t.auto}</p></div>
+      </div>
+      <TestForm key={id} id={id} done={(_, restart) => <>
+        <h2>{t.doneTitle}</h2><p>{t.doneLead}</p>
+        <div className="total"><span>{t.resultPrice}</span><strong>{price}</strong><span className="fine">{all.shop.once}</span></div>
+        <p className="fine">{t.auto}</p>
+        <div className="row"><Link className="btn" to={`checkout-${id}`}>{t.pay}</Link><button type="button" className="btn quiet" onClick={restart}>{t.again}</button></div>
+      </>} />
+    </div></section>
+  )
+}

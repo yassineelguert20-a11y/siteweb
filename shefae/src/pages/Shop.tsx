@@ -1,26 +1,14 @@
 import { useT } from '../i18n'
-import { ArchArt, hasArt } from '../components/ArchArt'
-import { BuyLink, ProductsState } from '../components/BuyLink'
+import { ProductCards } from '../components/ProductCards'
 import { PageHead } from '../components/PageHead'
-import { Price } from '../components/Price'
-import { isDoor, useProducts } from '../services/store'
 
 export function Shop() {
-  const s = useT().shop, { products, failed, retry } = useProducts()
+  const s = useT().shop
   return (
     <>
       <PageHead tone="rose" title={s.title} lead={s.lead} />
       <section className="band"><div className="wrap">
-        {products ? <ul className="products">{products.filter((x) => !isDoor(x)).map((x) => (
-          <li key={x.id} id={`shop-${x.id}`} className={`product ${x.id}`}>
-            <span className="arch"><ArchArt id={hasArt(x.id) ? x.id : 'self'} /></span>
-            <div className="product-body">
-              <h2>{x.name}</h2><p>{x.description}</p><span className="by-human">{s.human}</span>
-              <div className="cost"><strong><Price amount={x.price} currency={x.currency} /></strong><span>{s.once}</span></div>
-              <BuyLink product={x} />
-            </div>
-          </li>
-        ))}</ul> : <ProductsState failed={failed} retry={retry} />}
+        <ProductCards heading="h2" />
         <p className="fine">{s.payment}</p>
       </div></section>
       <section className="band lavender"><div className="wrap split">

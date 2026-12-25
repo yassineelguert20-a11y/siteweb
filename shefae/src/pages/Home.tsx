@@ -43,6 +43,8 @@ export function Home() {
         </div>
       </section>
 
+      <Services />
+
       <section className="band rose">
         <div className="wrap split">
           <div className="feature">
@@ -63,8 +65,6 @@ export function Home() {
           <Link className="more" to="readings">{h.readings.all}</Link>
         </div>
       </section>
-
-      <Services />
 
       <section className="band lavender">
         <div className="wrap invite">
