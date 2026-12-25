@@ -42,6 +42,7 @@ export const sendReset = async (email: string): Outcome =>
 export const setPassword = async (password: string): Outcome => code((await supabase!.auth.updateUser({ password })).error)
 export async function signOut() {
   await supabase!.auth.signOut({ scope: 'local' })
+  // Order links kept in this browser stay: guests need them, and they open nothing without their secret.
   try { sessionStorage.clear() } catch { /* storage blocked */ }
   // Reload so that nothing personal stays in memory on a shared device.
   location.hash = 'home'

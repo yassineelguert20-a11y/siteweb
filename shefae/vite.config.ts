@@ -17,9 +17,8 @@ export default defineConfig(({ mode }) => {
   refuseSecretKey(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPABASE_ANON_KEY)
   return {
     base: './',
-    // Only these exact public names reach the browser. Never widen this to "PATREON_":
-    // that would expose PATREON_CLIENT_SECRET and PATREON_WEBHOOK_SECRET.
-    envPrefix: ['VITE_', 'PATREON_CREATOR_URL', 'PATREON_MEMBERSHIP_URL'],
+    // Only VITE_ names reach the browser. PayPal secrets live in Supabase, never here.
+    envPrefix: 'VITE_',
     plugins: [react(), ...(single ? [viteSingleFile()] : [])],
     build: { assetsInlineLimit: single ? 1e8 : 4096, chunkSizeWarningLimit: 900 },
     server: { proxy: { '/api': 'http://localhost:8787' } },

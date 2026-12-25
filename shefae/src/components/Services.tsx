@@ -1,22 +1,23 @@
-import { prices, services } from '../config'
-import { useFormat, useT } from '../i18n'
+import { useT } from '../i18n'
 import { Link } from '../router'
+import { useProducts } from '../services/store'
+import { BuyLink, ProductsState } from './BuyLink'
+import { Price } from './Price'
 
-/** One-time services, each linked to its own Patreon post. */
+/** The products as a plain list on the home page. */
 export function Services() {
-  const t = useT(), s = t.services, f = useFormat()
+  const t = useT(), { products, failed, retry } = useProducts()
   return (
     <section className="band sage" id="services"><div className="wrap">
-      <div className="sec-head"><h2>{s.title}</h2><p>{s.lead}</p></div>
-      <ul className="services">{services.map((x) => (
+      <div className="sec-head"><h2>{t.shop.listTitle}</h2><p>{t.shop.listLead}</p></div>
+      {products ? <ul className="services">{products.map((x) => (
         <li key={x.id}>
-          <div><h3>{s.items[x.id].title}</h3><p>{s.items[x.id].text}</p></div>
-          <div className="cost"><strong>{s.dollars(x.price)}</strong><span>{x.inMembership ? s.included : s.separate}</span></div>
-          <a className="btn quiet" href={x.url} target="_blank" rel="noopener noreferrer">{s.order}<span className="sr">: {s.items[x.id].title} ({t.common.newTab})</span></a>
+          <div><h3>{x.name}</h3><p>{x.description}</p></div>
+          <div className="cost"><strong><Price amount={x.price} currency={x.currency} /></strong><span>{t.shop.once}</span></div>
+          <BuyLink product={x} quiet />
         </li>
-      ))}</ul>
+      ))}</ul> : <ProductsState failed={failed} retry={retry} />}
       <Link className="more" to="shop">{t.shop.visit}</Link>
-      <p className="fine">{s.priceNote(f.date(prices.asOf))}</p>
     </div></section>
   )
 }

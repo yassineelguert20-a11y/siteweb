@@ -13,17 +13,37 @@ npm test               # server tests
 npm run build:single   # one self-contained HTML file in dist-single/
 ```
 
-`dist/` can be hosted on any static host. Membership checks and birth charts also need the server.
+`dist/` can be hosted on any static host. Birth charts also need the server.
 
-## Patreon links, services and prices
+## Store and PayPal
 
-The SHE FAE links, one-time services and prices are in `src/config.ts`. Prices are not read live from Patreon: change them there when they change on Patreon.
-To override the two main links, set these in `.env`, then build again. Only `https://…patreon.com` addresses are accepted.
+Customers pay once with PayPal. There are no subscriptions. Prices, names and texts are in the Supabase table `products`:
+edit them there and the site follows. The amount charged is always read from that table by the server.
 
-- `PATREON_MEMBERSHIP_URL`: opened by «اشتركي عبر Patreon»
-- `PATREON_CREATOR_URL`: opened by «إدارة اشتراكي»
+| Edge Function | Does |
+| --- | --- |
+| `paypal-create-order` | checks product and price, creates the order here and at PayPal |
+| `paypal-capture-order` | reads the PayPal order, checks amount, currency and order, captures it, unlocks the product |
+| `paypal-webhook` | verifies PayPal's signature, ignores duplicates, handles closed pages, pending payments and refunds |
+| `store-order` | order page: status, reading details, photo upload, 5-minute download links, moving a guest order to an account |
 
-If they are empty, the links in `src/config.ts` are used.
+Secrets (Supabase, Edge Functions, Secrets): `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, and
+`PAYPAL_MODE` (`sandbox` or `live`; anything else counts as sandbox). ID and secret must come from the same PayPal app and
+the same environment. The site shows "payment not available" until both are set.
+
+Webhook address: `<project URL>/functions/v1/paypal-webhook`, events `Checkout order approved` and all `Payment capture` events.
+
+Daily work, in Supabase, Table Editor, `reading_requests`: read the customer's details, set `status` to `in_progress`, write
+`reply` (or upload a file to the private bucket `store` and put its path in `reply_file`), then set `status` to `completed`.
+Orders with `mode` = `sandbox` are tests.
+
+To sell a file: upload it to the bucket `store`, add a row to `products` with `kind` = `download`, and a row to
+`product_files` with that product and the file path.
+
+Deploy again after changing a function: `supabase functions deploy --no-verify-jwt` (each function checks access itself).
+
+Tests: `supabase/tests/store.e2e.mjs` runs the real functions and database rules against stand-ins for PayPal, Auth and
+Storage. The top of the file says what it needs.
 
 ## Supabase: accounts, journal, messages
 
@@ -35,22 +55,10 @@ Set two variables in Vercel (Settings, Environment Variables) and in a local `.e
 Without them the site still works: the journal stays in the browser, and accounts and messages say they are off.
 
 `supabase/migrations/20261225_accounts.sql` creates `profiles`, `journal_entries`, `memberships` and `messages` with RLS.
-It is already applied to the live project. `npm test` checks its access rules in a throwaway database.
+`20261225_store.sql` adds the store. Both are already applied to the live project. `memberships` is no longer used. `npm test` checks its access rules in a throwaway database.
 
 Before opening sign-up to visitors, in Supabase under Authentication: set the Site URL and redirect URL to the site
 address, and set up custom SMTP (the built-in sender only delivers to the project's own team).
-
-## Patreon membership verification (not switched on)
-
-The site reads `memberships`; the browser can never write it. What remains is a trusted function that:
-
-1. knows which signed-in person asked, and sends her to Patreon (`authorizeUrl` in `server/patreon.mjs`),
-2. asks Patreon for her membership (`checkMembership`, tested with simulated replies),
-3. writes `active` and `expires_at` to `memberships` with the service role.
-
-Keep the Patreon client secret and the service role key in that function's own secrets, never in a `VITE_` variable.
-Serve premium content only from tables or functions that check `memberships`. Never put it in `src/`.
-The cookie sign-in in `server/index.mjs` is an earlier version of the same check and the site no longer uses it.
 
 ## Turn on real birth charts
 
@@ -61,6 +69,6 @@ Choose a provider, set `ASTRO_API_URL` and `ASTRO_API_KEY`, then adjust `toProvi
 
 - `src/i18n/ar/`: every word on the site (interface, articles, readings, signs, daily messages)
 - `src/i18n/index.tsx`: how to add English
-- `src/services/`: moon and sky, chart, accounts, membership, journal
+- `src/services/`: moon and sky, chart, store, accounts, journal
 - `src/components/`, `src/pages/`, `src/styles/` (brand colours at the top of `base.css`)
 - `scripts/sample-chart.mjs`: how the sample chart was computed

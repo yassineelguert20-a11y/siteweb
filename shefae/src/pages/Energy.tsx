@@ -6,7 +6,6 @@ import { DailyPanels } from '../components/DailyPanels'
 import { JournalComposer } from '../components/JournalComposer'
 import { MoonIcon } from '../components/Moon'
 import { PageHead } from '../components/PageHead'
-import { PremiumGate } from '../components/Patreon'
 
 export function Energy() {
   const t = useT(), e = t.energy, f = useFormat(), { inCloud } = useJournal()
@@ -29,7 +28,6 @@ export function Energy() {
         </div>
       </section>
       <section className="band lavender"><div className="wrap split"><div><h2>{prompt}</h2><p>{inCloud ? t.journal.privacyCloud : t.journal.privacy}</p></div><JournalComposer prompt={prompt} draftKey="energy" /></div></section>
-      <section className="band"><div className="wrap"><PremiumGate title={e.personal}>{e.personalText}</PremiumGate></div></section>
     </>
   )
 }

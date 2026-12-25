@@ -14,7 +14,7 @@
 .top nav a[aria-current] { font-weight: 600; border-color: var(--brown) }
 .menu-toggle { display: none; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer }
 .menu-toggle svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round }
-@media (max-width: 1160px) {
+@media (max-width: 1080px) {
   .menu-toggle { display: inline-flex }
   .top nav { position: absolute; inset: 100% 0 auto; display: none; flex-direction: column; gap: 0; padding: 8px var(--gutter) 28px; background: var(--lavender); border-bottom: 1px solid var(--line); max-height: calc(100dvh - 72px); overflow: auto }
   .top nav[data-open=true] { display: flex; animation: arrive .25s }
@@ -40,8 +40,6 @@
 div.gate-state { display: grid; gap: 12px; justify-items: start }
 .lock { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600 }
 .lock svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round }
-.patreon-missing { display: inline-grid; gap: 8px; justify-items: start; font-size: 14.5px; line-height: 1.7; max-width: 22em }
-.patreon-missing [role=status]:empty { display: none }
 @media (max-width: 720px) { .gate { grid-template-columns: minmax(0, 1fr) } }
 
 .foot { background: var(--brown-deep); color: var(--ivory); padding: 64px var(--gutter) 40px }

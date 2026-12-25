@@ -3,7 +3,7 @@ import { useT } from '../i18n'
 import { houseOf, type Chart, type PlanetId } from '../services/astrology'
 import { ChartWheel } from './ChartWheel'
 import { Glyph } from './Glyph'
-import { PremiumGate } from './Patreon'
+import { ReadingOffer } from './BuyLink'
 
 const degree = (lon: number) => { const m = Math.floor((lon % 30) * 60 + 1e-6); return `${Math.floor(m / 60)}° ${String(m % 60).padStart(2, '0')}′` }
 
@@ -58,7 +58,7 @@ export function ChartResults({ chart, title, note, actions }: { chart: Chart; ti
             return <details key={p.id} open={i < 2}><summary><Glyph id={p.id} />{planets[p.id].name} {r.inSign(sign(p.longitude).name)}</summary>
               <p>{planets[p.id].text} {r.style(sign(p.longitude).style)} {h >= 0 && r.area(houses[h].ordinal, houses[h].area)}</p></details>
           })}</div>
-          <PremiumGate title={r.full}>{r.fullText}</PremiumGate>
+          <ReadingOffer title={r.full} productId="chart">{r.fullText}</ReadingOffer>
         </div>
       </section>
     </>

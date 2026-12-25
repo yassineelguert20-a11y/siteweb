@@ -12,7 +12,7 @@ export function Footer() {
       <div className="wrap foot-grid">
         <div className="foot-about"><Link to="home" className="brand" dir="ltr"><Mark />{t.brand}</Link><p>{t.footer.about}</p></div>
         {group(t.footer.explore, ['chart', 'love', 'energy', 'awareness'])}
-        {group(t.footer.yours, ['shop', 'readings', 'membership', 'journal', 'account', 'contact'])}
+        {group(t.footer.yours, ['shop', 'readings', 'journal', 'account', 'contact'])}
         <p className="foot-note">{t.footer.disclaimer}</p>
       </div>
     </footer>

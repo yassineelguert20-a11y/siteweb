@@ -3,7 +3,7 @@ import { useT } from '../i18n'
 import { ArticleList } from '../components/ArticleList'
 import { Glyph } from '../components/Glyph'
 import { PageHead } from '../components/PageHead'
-import { PremiumGate } from '../components/Patreon'
+import { ReadingOffer } from '../components/BuyLink'
 
 export function Love() {
   const t = useT(), l = t.love, c = l.compat, { signs, elements, pairs } = t.astrology
@@ -31,7 +31,7 @@ export function Love() {
         <p className="fine">{c.note}</p>
       </div></section>
       <section className="band"><div className="wrap">
-        <PremiumGate title={l.premium.title}>{l.premium.text}</PremiumGate>
+        <ReadingOffer title={l.premium.title} productId="chart">{l.premium.text}</ReadingOffer>
         <h2 className="gap">{l.related}</h2><ArticleList ids={['attachment', 'patterns']} />
         <p className="fine">{l.safety}</p>
       </div></section>

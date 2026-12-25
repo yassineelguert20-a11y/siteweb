@@ -5,7 +5,7 @@ import type { BirthInput } from '../services/astrology'
 import { sendReset, setPassword, signIn, signOut, signUp, useAuth } from '../services/auth'
 import { emailLink } from '../services/supabase'
 import { loadProfile, saveProfile } from '../services/profile'
-import { useMembership } from '../services/membership'
+import { OrderList } from '../components/OrderList'
 import { PageHead } from '../components/PageHead'
 
 type Mode = 'in' | 'up' | 'reset'
@@ -109,7 +109,7 @@ function Profile({ id }: { id: string }) {
 }
 
 export function AccountPage() {
-  const t = useT(), a = t.account, { status, account, recovering, endRecovery } = useAuth(), membership = useMembership()
+  const t = useT(), a = t.account, { status, account, recovering, endRecovery } = useAuth()
   const head = (body: ReactNode, lead = a.lead) => <PageHead tone="lavender" title={a.title} lead={lead}>{body}</PageHead>
   if (status === 'off') return head(<p className="notice">{a.off}</p>)
   if (status === 'loading') return head(<p>{t.journal.loading}</p>)
@@ -118,9 +118,9 @@ export function AccountPage() {
   return (
     <>
       <section className="page-head lavender"><div className="wrap"><div><h1>{a.title}</h1><p className="lead"><bdi dir="ltr">{account.email}</bdi></p></div><button className="btn quiet" onClick={signOut}>{a.signOut}</button></div></section>
-      <section className="band"><div className="wrap split">
-        <div><h2>{t.membership.statusTitle}</h2><p>{t.membership.status[membership]}</p><p><Link className="more" to="membership">{t.membership.learn}</Link></p>
-          <h2 className="gap">{t.journal.title}</h2><p>{t.journal.privacyCloud}</p><p><Link className="more" to="journal">{t.journal.open}</Link></p>
+      <section className="band"><div className="wrap"><h2>{t.order.listTitle}</h2><OrderList /></div></section>
+      <section className="band sage"><div className="wrap split">
+        <div><h2>{t.journal.title}</h2><p>{t.journal.privacyCloud}</p><p><Link className="more" to="journal">{t.journal.open}</Link></p>
           <p className="fine gap">{a.deletion} <Link to="contact">{t.nav.contact}</Link></p></div>
         <div><h2>{a.profile}</h2><p>{a.profileLead}</p><Profile id={account.id} /></div>
       </div></section>

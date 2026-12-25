@@ -58,4 +58,5 @@ const art = {
   </>,
 }
 export type ArtId = keyof typeof art
+export const hasArt = (id: string): id is ArtId => id in art
 export const ArchArt = ({ id }: { id: ArtId }) => <svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{art[id]}</svg>

@@ -1,12 +1,13 @@
 import { useEffect, useState, type AnchorHTMLAttributes } from 'react'
 
 /** Hash routes, e.g. #chart, #article-attachment, #readings-career. */
-export const pages = ['home', 'chart', 'love', 'energy', 'awareness', 'readings', 'membership', 'journal', 'contact', 'shop', 'account', 'article'] as const
+export const pages = ['home', 'chart', 'love', 'energy', 'awareness', 'readings', 'journal', 'contact', 'shop', 'checkout', 'order', 'account', 'article'] as const
 export type Page = (typeof pages)[number]
 export interface Route { page: Page; param: string }
 
 function parse(): Route {
   const [name, ...rest] = location.hash.slice(1).split('-')
+  if (name === 'membership') return { page: 'shop', param: '' } // old links
   const page = pages.find((p) => p === name) ?? 'home'
   return { page, param: rest.join('-') }
 }

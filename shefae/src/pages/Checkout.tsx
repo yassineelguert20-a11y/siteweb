@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState } from 'react'
+import { useT } from '../i18n'
+import { Link } from '../router'
+import type { PageProps } from '../App'
+import { useAuth } from '../services/auth'
+import { callStore, errorCode, loadPayPal, orderKeys, saveOrder, useProducts, type PayPalButtons, type Product } from '../services/store'
+import { useStoredState } from '../services/storage'
+import { ArchArt, hasArt } from '../components/ArchArt'
+import { ProductsState } from '../components/BuyLink'
+import { PageHead } from '../components/PageHead'
+import { Price } from '../components/Price'
+
+type Settings = { ready: boolean; clientId?: string; mode?: 'sandbox' | 'live' }
+const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
+
+function Pay({ product, email, onBadEmail }: { product: Product; email: string; onBadEmail: () => void }) {
+  const t = useT().checkout
+  const [settings, setSettings] = useState<Settings | null>(null)
+  const [state, setState] = useState<'loading' | 'ready' | 'working'>('loading')
+  const [message, setMessage] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const box = useRef<HTMLDivElement>(null)
+  // PayPal keeps the first callbacks it is given, so they read the latest values from here.
+  const latest = useRef({ email, onBadEmail }); latest.current = { email, onBadEmail }
+  const text = (code: string) => (t.errors as Record<string, string>)[code] ?? t.errors.server
+
+  useEffect(() => {
+    let live = true, buttons: PayPalButtons | null = null, orderId = ''
+    const say = (m: string) => { if (live) { setMessage(m); setState('ready') } }
+    setState('loading'); setMessage('')
+    ;(async () => {
+      try {
+        const s = await callStore<Settings>('paypal-create-order')
+        if (!live) return
+        setSettings(s)
+        if (!s.ready) return
+        const paypal = await loadPayPal(s.clientId!, product.currency)
+        if (!live || !box.current) return
+        buttons = paypal.Buttons({
+          style: { shape: 'pill', color: 'gold', layout: 'vertical', label: 'pay', height: 50 },
+          onClick: (_: unknown, actions: { resolve: () => unknown; reject: () => unknown }) => {
+            if (validEmail(latest.current.email)) { setMessage(''); return actions.resolve() }
+            latest.current.onBadEmail(); return actions.reject()
+          },
+          createOrder: async () => {
+            try {
+              const o = await callStore<{ order_id: string; secret: string; paypal_order_id: string }>('paypal-create-order', { product_id: product.id, email: latest.current.email.trim(), seen_price: product.price })
+              orderId = o.order_id; saveOrder(o.order_id, o.secret)
+              return o.paypal_order_id
+            } catch (e) { say(text(errorCode(e))); throw e }
+          },
+          onApprove: async (_: unknown, actions: { restart: () => unknown }) => {
+            if (live) { setState('working'); setMessage('') }
+            try { await callStore('paypal-capture-order', orderKeys(orderId)) } catch (e) {
+              if (errorCode(e) === 'declined') { say(text('declined')); return actions.restart() }
+              // The payment may still have gone through: the order page asks the server for the truth.
+            }
+            location.hash = `order-${orderId}`
+          },
+          onCancel: () => { say(t.cancelled); if (orderId) callStore('store-order', { action: 'cancel', ...orderKeys(orderId) }).catch(() => {}) },
+          onError: () => { if (live) { setState('ready'); setMessage((m) => m || t.errors.server) } },
+        })
+        await buttons.render(box.current)
+        if (live) setState('ready')
+      } catch (e) { if (live) { setState('ready'); setMessage(text(errorCode(e))) } }
+    })()
+    return () => { live = false; buttons?.close().catch(() => {}) }
+  }, [product.id, product.price, product.currency, attempt])
+
+  if (settings && !settings.ready) return <p className="notice">{t.off} <Link to="contact">{t.contact}</Link></p>
+  return (
+    <div className="pay" aria-busy={state !== 'ready'}>
+      {settings?.mode === 'sandbox' && <p className="notice test-mode">{t.sandbox}</p>}
+      {state === 'loading' && <p role="status">{t.loading}</p>}
+      {state === 'working' && <p role="status">{t.working}</p>}
+      <div ref={box} hidden={state === 'working'} dir="ltr" />
+      <p role="alert" className="error">{message}</p>
+      {message && !box.current?.childElementCount && <button className="btn quiet" onClick={() => setAttempt(attempt + 1)}>{t.retry}</button>}
+    </div>
+  )
+}
+
+export function Checkout({ param }: PageProps) {
+  const all = useT(), t = all.checkout, { products, failed, retry } = useProducts(), { account, status } = useAuth()
+  const product = products?.find((p) => p.id === param)
+  const [email, setEmail] = useStoredState('shefae.checkout.email', '', 'session')
+  const [bad, setBad] = useState(false)
+  useEffect(() => { if (account) setEmail((e) => e || account.email) }, [account])
+
+  if (!products) return <PageHead tone="rose" title={t.title}><ProductsState failed={failed} retry={retry} /></PageHead>
+  if (!product) return <PageHead tone="rose" title={t.title} lead={t.unknown}><Link className="btn" to="shop">{all.shop.visit}</Link></PageHead>
+  const needs = (all.reading.needs as Record<string, readonly string[]>)[product.id]
+  return (
+    <section className="page-head rose"><div className="wrap checkout">
+      <div className="summary">
+        <span className={`arch ${product.id}`}><ArchArt id={hasArt(product.id) ? product.id : 'self'} /></span>
+        <div><h1>{product.name}</h1><p>{product.description}</p>
+          {needs && <><h2>{t.after}</h2><ul className="ticks">{needs.map((n) => <li key={n}>{n}</li>)}</ul></>}</div>
+      </div>
+      <div className="birth">
+        <div className="total"><span>{t.total}</span><strong><Price amount={product.price} currency={product.currency} /></strong><span className="fine">{all.shop.once}</span></div>
+        <div className="field"><label htmlFor="pay-email">{t.email}</label>
+          <input id="pay-email" type="email" dir="ltr" autoComplete="email" maxLength={254} value={email} aria-invalid={bad} aria-describedby="pay-email-hint" onChange={(e) => { setEmail(e.target.value); setBad(false) }} />
+          <span id="pay-email-hint" className={bad ? 'error' : 'fine'}>{bad ? t.errors.email : t.emailHint}</span></div>
+        <Pay product={product} email={email} onBadEmail={() => { setBad(true); document.getElementById('pay-email')?.focus() }} />
+        <p className="fine">{t.secure} {status === 'out' && <>{t.guest} <Link to="account">{t.signIn}</Link></>}</p>
+      </div>
+    </div></section>
+  )
+}

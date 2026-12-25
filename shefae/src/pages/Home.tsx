@@ -8,7 +8,6 @@ import { Garden } from '../components/Garden'
 import { HeroSky } from '../components/HeroSky'
 import { DailyPanels } from '../components/DailyPanels'
 import { Services } from '../components/Services'
-import { PatreonButton } from '../components/Patreon'
 
 export function Home() {
   const t = useT(), h = t.home, f = useFormat()
@@ -73,9 +72,9 @@ export function Home() {
 
       <section className="band lavender">
         <div className="wrap invite">
-          <h2>{h.membership.title}</h2>
-          <div><p className="lead">{h.membership.text}</p>
-            <div className="row"><PatreonButton kind="subscribe" /><Link className="btn quiet" to="membership">{h.membership.cta}</Link></div></div>
+          <h2>{h.space.title}</h2>
+          <div><p className="lead">{h.space.text}</p>
+            <div className="row"><Link className="btn" to="account">{h.space.cta}</Link><Link className="btn quiet" to="journal">{t.journal.open}</Link></div></div>
         </div>
       </section>
     </>
