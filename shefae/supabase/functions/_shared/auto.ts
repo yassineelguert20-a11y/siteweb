@@ -1,14 +1,20 @@
 /**
- * Automatic readings for chart, partner and energy: written by Claude from the customer's own details.
+ * Automatic readings for chart, partner, energy and dreams: written by Claude from the customer's own details.
  * Planet positions are computed here, never guessed by the model. Used only for products with `automatic` = true.
  */
 import { Body, EclipticGeoMoon, GeoVector, RotateVector, Rotation_EQJ_ECT, SiderealTime, SphereFromVector, SunPosition } from 'npm:astronomy-engine@2.1.19'
 import { astrology } from '../../../src/i18n/ar/astrology.ts'
-import { db, env, must } from './core.ts'
+import { db, env, must, type Order } from './core.ts'
 import { instant, validZone } from './results.ts'
 
-export const AUTOMATIC = ['chart', 'partner', 'energy']
-export const autoReady = () => !!env('ANTHROPIC_API_KEY')
+const AUTOMATIC = ['chart', 'partner', 'energy', 'dreams']
+const autoReady = () => !!env('ANTHROPIC_API_KEY')
+/** Whether this order gets an automatic reading. Orders made before the switch were promised a person and keep one. */
+export async function isAutomatic(o: Order): Promise<boolean> {
+  if (!AUTOMATIC.includes(o.product_id) || !autoReady()) return false
+  const p = must(await db.from('products').select('automatic, automatic_since').eq('id', o.product_id).single())
+  return !!p?.automatic && (!p.automatic_since || Date.parse(o.created_at) >= Date.parse(p.automatic_since))
+}
 const base = env('ANTHROPIC_TEST_BASE') || 'https://api.anthropic.com'
 
 async function claude(system: string, user: string, max: number): Promise<string> {
@@ -81,6 +87,7 @@ const plans: Record<string, string> = {
   chart: 'اكتبي قراءة خريطتها في نحو 1100 إلى 1400 كلمة. الأقسام: جوهرك ومشاعرك، كيف تحبين، الزواج والشراكة، العمل والمال، المرحلة القادمة، إجابات أسئلتك (فقط إن كتبت أسئلة، وأجيبي عن كل سؤال)، خطوة لهذا الأسبوع. في المرحلة القادمة اعتمدي على موقع المشتري وزحل الآن بالنسبة إلى خريطتها، دون تواريخ محددة.',
   partner: 'اكتبي قراءة لطاقة العلاقة في نحو 900 إلى 1200 كلمة. الأقسام: ما أراه بينكما، ما قد يعيق التقارب، ما تحملينه أنتِ إلى العلاقة، ما قد يحتاجه هو، ما يمكنك فعله، ما لا أنصحك به، أسئلة للمتابعة مع نفسك. الأسماء للمخاطبة فقط: لا تحسبي منها شيئاً ولا تدّعي أنها تكشف شيئاً. تحدثي عن الطرف الآخر بصيغة الاحتمال لأنك سمعتِ طرفاً واحداً.',
   energy: 'اكتبي جلسة تهدئة شخصية في نحو 700 إلى 900 كلمة. الأقسام: ما وصلني من كلامك، أين يستقر هذا الثقل، جلسة هدوء (إرشاد خطوة بخطوة لنحو عشر دقائق: تنفس مريح وتخيّل بسيط)، ما ليس لكِ أن تحمليه، طقس صغير للأيام السبعة القادمة، جملة تعودين إليها. لا تطلبي حبس النفس طويلاً أو الصيام أو ترك دواء.',
+  dreams: 'اكتبي تفسيراً رمزياً لحلمها في نحو 700 إلى 900 كلمة. الأقسام: ما لفتني في حلمك، رموز الحلم (كل رمز ورد فيه وما قد يعنيه لها هي)، الشعور الذي حمله، صلته المحتملة بما تعيشينه، أسئلة تقرّبك من معناه، خطوة صغيرة. قدّمي المعاني كاحتمالات. الحلم ليس نبوءة: لا تقولي إنه بشارة أو نذير أو رؤيا صادقة، ولا تنسبي تفسيراً إلى الدين أو إلى مفسّر معروف. إن كان الحلم مخيفاً فطمئنيها دون تهويل.',
 }
 
 // deno-lint-ignore no-explicit-any
@@ -90,6 +97,7 @@ async function compose(r: any): Promise<string> {
     const time = r.birth_time ? String(r.birth_time).slice(0, 5) : null
     lines.push(`تاريخ الميلاد: ${r.birth_date}، الوقت: ${time ?? 'غير معروف'}، المكان: ${r.birth_place}`, 'المواقع المحسوبة فلكياً:', ...sky(r.birth_date, time, await locate(r.birth_place)), `أسئلتها: ${d.questions || 'لم تكتب أسئلة'}`)
   } else if (r.product_id === 'partner') lines.push(`اسم الشخص المقصود: ${d.partner_name}`, `وضع العلاقة كما وصفته: ${d.situation}`)
+  else if (r.product_id === 'dreams') lines.push(`الحلم كما كتبته: ${d.dream}`, `شعورها: ${d.feeling || 'لم تكتبه'}`)
   else lines.push(`ما تشعر به كما وصفته: ${d.feeling}`)
   const text = await claude(voice, `<details>\n${lines.join('\n').replaceAll('</details>', '')}\n</details>\n\n${plans[r.product_id]}`, 16000)
   if (!text.startsWith('## ') || text.length < 1200) throw new Error('claude: unusable text')

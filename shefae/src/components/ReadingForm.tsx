@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useT } from '../i18n'
 import { useAuth } from '../services/auth'
 import { loadProfile } from '../services/profile'
-import { callStore, errorCode, orderKeys, useProducts } from '../services/store'
+import { callStore, errorCode, orderKeys } from '../services/store'
 import { useStoredState } from '../services/storage'
 import { supabase } from '../services/supabase'
 
@@ -17,11 +17,10 @@ const forms: Record<string, { birth?: boolean; photo?: boolean; fields: { id: st
 const types = ['image/jpeg', 'image/png', 'image/webp']
 const blank = { customer_name: '', birth_date: '', birth_time: '', birth_place: '', time_unknown: false, details: {} as Record<string, string> }
 
-export function ReadingForm({ orderId, productId, done }: { orderId: string; productId: string; done: () => void }) {
+export function ReadingForm({ orderId, productId, automatic, done }: { orderId: string; productId: string; automatic?: boolean; done: () => void }) {
   const all = useT(), t = all.reading, c = all.chart, form = forms[productId], { account } = useAuth()
   const [v, setV] = useStoredState(`shefae.reading.${orderId}`, blank, 'session')
   const [photos, setPhotos] = useState<File[]>([])
-  const automatic = useProducts().products?.find((p) => p.id === productId)?.automatic
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {

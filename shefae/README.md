@@ -47,7 +47,7 @@ webhook copies it to the order.
 
 If a price differs, that product is not offered through Shopify. Change it in both places.
 
-Automatic readings (`supabase/functions/_shared/auto.ts`): `chart`, `partner` and `energy` can be written by Claude right after
+Automatic readings (`supabase/functions/_shared/auto.ts`): `chart`, `partner`, `energy` and `dreams` can be written by Claude right after
 the customer sends her details. A product does this only when `products.automatic` is true and the secret `ANTHROPIC_API_KEY`
 is set; its card then says so. After three failed tries the reading waits for a person as `pending`. Optional: `READING_MODEL`.
 

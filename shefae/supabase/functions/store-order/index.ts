@@ -3,7 +3,7 @@
  * POST { action, order_id, secret?, ... }: view | details | photo | download | cancel | claim
  */
 import { authorizedOrder, db, json, markUnpaid, must, type Order, paypalReady, readJson, Refusal, serve, settle } from '../_shared/store.ts'
-import { AUTOMATIC, autoReady, write } from '../_shared/auto.ts'
+import { isAutomatic, write } from '../_shared/auto.ts'
 import { isTest, QUESTIONS, validZone, writeResult } from '../_shared/results.ts'
 
 const BUCKET = 'store'
@@ -58,7 +58,7 @@ serve(async (req) => {
           status: order.status, provider: order.provider, mode: order.mode, email: order.customer_email, created_at: order.created_at, paid_at: order.paid_at, has_account: !!order.user_id,
         },
         files: open ? (await files(order)).map(({ id, title }) => ({ id, title })) : [],
-        reading: r && { status: r.status, automatic: r.automatic, submitted_at: r.submitted_at, completed_at: r.completed_at, ...(r.status === 'completed' ? { reply: r.reply, has_file: !!r.reply_file } : {}) },
+        reading: r && { status: r.status, automatic: r.status === 'awaiting_details' ? await isAutomatic(order) : r.automatic, submitted_at: r.submitted_at, completed_at: r.completed_at, ...(r.status === 'completed' ? { reply: r.reply, has_file: !!r.reply_file } : {}) },
       })
     }
     case 'details': {
@@ -105,7 +105,7 @@ serve(async (req) => {
         if (!photos.length) throw new Refusal('photo')
         row.photos = photos
       }
-      const automatic = AUTOMATIC.includes(order.product_id) && autoReady() && !!must(await db.from('products').select('automatic').eq('id', order.product_id).single())?.automatic
+      const automatic = await isAutomatic(order)
       const saved = must(await db.from('reading_requests').update({ ...row, details, automatic, status: 'pending', submitted_at: new Date().toISOString() })
         .eq('order_id', order.id).eq('status', 'awaiting_details').select('order_id'))
       if (!saved?.length) throw new Refusal('already_sent', 409)

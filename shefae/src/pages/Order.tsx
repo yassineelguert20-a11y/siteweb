@@ -94,7 +94,7 @@ export function OrderPage({ param }: PageProps) {
         <div><h2>{t.progress}</h2>
           <ol className="stages">{stages.map((s, i) => <li key={s} className={i < stage || reading.status === 'completed' ? 'past' : i === stage ? 'now' : ''} aria-current={i === stage ? 'step' : undefined}><strong>{t.stages[s].title}</strong><p>{t.stages[s].text}</p></li>)}</ol></div>
         <div>
-          {reading.status === 'awaiting_details' ? <ReadingForm orderId={id} productId={order.product_id} done={load} />
+          {reading.status === 'awaiting_details' ? <ReadingForm orderId={id} productId={order.product_id} automatic={reading.automatic} done={load} />
             : reading.status === 'completed' ? <div className="reply"><h2>{t.reply}</h2>{reading.reply && (reading.reply.startsWith('## ') ? <TestText text={reading.reply} /> : <p>{reading.reply}</p>)}{reading.automatic && <p className="fine">{t.byAi}</p>}{reading.has_file && <button className="btn" disabled={busy} onClick={() => download('reply')}>{t.download}</button>}</div>
               : writing ? <div role="status"><h2>{t.writing}</h2><p className="loading">{t.writingText}</p></div>
               : <div><h2>{t.received}</h2><p>{t.receivedText(f.date(new Date(reading.submitted_at!)))}</p></div>}
