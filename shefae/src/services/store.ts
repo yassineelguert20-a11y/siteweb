@@ -62,6 +62,13 @@ export function saveOrder(id: string, secret: string) {
 }
 /** Orders Shopify's window has just reported as paid. It only changes the waiting text: the server still decides. */
 export const justPaid = new Set<string>()
+/** The order being paid on Shopify's page, so a buyer who comes back to this browser is taken to it. */
+const PENDING = 'shefae.paying'
+export function setPaying(product: string, id: string) { try { localStorage.setItem(PENDING, JSON.stringify({ product, id, at: Date.now() })) } catch { /* only a convenience */ } }
+export function getPaying(product: string): string {
+  try { const p = JSON.parse(localStorage.getItem(PENDING) ?? '{}'); return p.product === product && Date.now() - p.at < 2 * 3600_000 ? p.id : '' } catch { return '' }
+}
+export function clearPaying(id: string) { try { if (JSON.parse(localStorage.getItem(PENDING) ?? '{}').id === id) localStorage.removeItem(PENDING) } catch { /* nothing kept */ } }
 export const orderKeys = (id: string) => ({ order_id: id, secret: savedOrders()[id] ?? memory[id] })
 export const orderLink = (id: string) => { const s = orderKeys(id).secret; return s ? `${location.origin}${location.pathname}#order-${id}.${s}` : '' }
 

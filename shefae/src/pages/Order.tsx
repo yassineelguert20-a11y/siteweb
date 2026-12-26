@@ -3,7 +3,7 @@ import { useFormat, useT } from '../i18n'
 import { Link } from '../router'
 import type { PageProps } from '../App'
 import { useAuth } from '../services/auth'
-import { isDoor, callStore, errorCode, justPaid, orderKeys, orderLink, saveOrder, type OrderView } from '../services/store'
+import { isDoor, callStore, clearPaying, errorCode, justPaid, orderKeys, orderLink, saveOrder, type OrderView } from '../services/store'
 import { PageHead } from '../components/PageHead'
 import { Price } from '../components/Price'
 import { TestSender, TestText } from '../components/TestResult'
@@ -37,6 +37,8 @@ export function OrderPage({ param }: PageProps) {
     document.addEventListener('visibilitychange', look)
     return () => { clearInterval(every); clearTimeout(stop); document.removeEventListener('visibilitychange', look) }
   }, [waiting, id])
+
+  useEffect(() => { if (view?.order.status === 'paid') clearPaying(id) }, [view, id])
 
   const act = async (work: () => Promise<unknown>, after?: () => void) => {
     setBusy(true); setNote('')

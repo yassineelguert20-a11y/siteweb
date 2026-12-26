@@ -5,7 +5,7 @@ import type { PageProps } from '../App'
 import { useAuth } from '../services/auth'
 import { readTest, testReady } from '../services/test'
 import type { ShopifyCheckout } from '@shopify/checkout-kit'
-import { isDoor, callStore, errorCode, justPaid, loadPayPal, orderKeys, saveOrder, useProducts, type OrderView, type PayPalButtons, type Product } from '../services/store'
+import { isDoor, callStore, clearPaying, errorCode, getPaying, justPaid, loadPayPal, orderKeys, saveOrder, setPaying, useProducts, type OrderView, type PayPalButtons, type Product } from '../services/store'
 import { useStoredState } from '../services/storage'
 import { ArchArt, artFor } from '../components/ArchArt'
 import { ProductsState } from '../components/BuyLink'
@@ -84,6 +84,8 @@ function Pay({ product, email, onBadEmail }: { product: Product; email: string; 
 
 const country = () => ({ 'Asia/Riyadh': 'SA', 'Asia/Dubai': 'AE', 'Africa/Casablanca': 'MA' })[Intl.DateTimeFormat().resolvedOptions().timeZone as string]
 const WINDOW = 'shefae-pay'
+/** Browsers inside apps (Instagram, TikTok…) cannot open a second window: there the page itself goes to Shopify. */
+const inApp = () => /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Pinterest\/|Line\/|; wv\)/i.test(navigator.userAgent)
 
 /** Shopify's payment page in a small window over the site (a tab on phones). It closes by itself after the payment. */
 function ShopifyPay({ product }: { product: Product }) {
@@ -100,13 +102,16 @@ function ShopifyPay({ product }: { product: Product }) {
 
   useEffect(() => {
     const el = kit.current!, stop = new AbortController(), { signal } = stop
-    const done = (id: string) => { if (signal.aborted) return; stop.abort(); el.close?.(); location.hash = `order-${id}` }
+    const done = (id: string) => { if (signal.aborted) return; stop.abort(); clearPaying(id); el.close?.(); location.hash = `order-${id}` }
     // Only the server's answer counts as paid; Shopify's window only tells us when to look.
     const look = async () => {
       const id = order.current
       if (!id) return
       try { const { order: o } = await callStore<OrderView>('store-order', { action: 'view', ...orderKeys(id) }); if (o.status === 'paid' || o.status === 'pending') done(id) } catch { /* next time */ }
     }
+    // She may have paid and come back with the Back button, or reopened this page.
+    order.current = getPaying(product.id); look()
+    addEventListener('pageshow', look, { signal })
     const every = setInterval(look, 4000)
     const shut = setInterval(() => { if (opened.current?.closed) { opened.current = null; el.close?.() } }, 700)
     el.addEventListener('complete', () => { const id = order.current; justPaid.add(id); setTimeout(() => done(id), 1500) }, { signal })
@@ -118,14 +123,14 @@ function ShopifyPay({ product }: { product: Product }) {
     setBusy(true); setMessage('')
     // Opened during the click, so browsers allow it. Where they do not (some in-app browsers), this page itself goes to Shopify.
     const w = Math.min(560, screen.availWidth), h = Math.min(820, screen.availHeight * 0.92), wide = matchMedia('(pointer: fine)').matches
-    const tab = window.open('', WINDOW, wide ? `popup,width=${w},height=${h},left=${screenX + (outerWidth - w) / 2},top=${screenY + (outerHeight - h) / 2}` : undefined)
-    try { if (tab) { tab.document.title = 'SHE FAE'; tab.document.body.innerHTML = `<p dir="rtl" style="font:18px/1.8 sans-serif;text-align:center;margin-top:40vh;color:#5e524c">${t.opening}</p>` } } catch { /* only a waiting text */ }
+    const tab = inApp() ? null : window.open('', WINDOW, wide ? `popup,width=${w},height=${h},left=${screenX + (outerWidth - w) / 2},top=${screenY + (outerHeight - h) / 2}` : undefined)
+    try { if (tab && tab !== window) { tab.document.title = 'SHE FAE'; tab.document.body.innerHTML = `<p dir="rtl" style="font:18px/1.8 sans-serif;text-align:center;margin-top:40vh;color:#5e524c">${t.opening}</p>` } } catch { /* only a waiting text */ }
     try {
       const o = await callStore<{ order_id: string; secret: string; checkout_url: string }>('shopify-checkout', { product_id: product.id, seen_price: product.price, country: country() })
-      saveOrder(o.order_id, o.secret); order.current = o.order_id
-      if (!tab) return location.assign(o.checkout_url)
+      saveOrder(o.order_id, o.secret); order.current = o.order_id; setPaying(product.id, o.order_id)
+      if (!tab || tab === window) return location.assign(o.checkout_url)
       if (kit.current?.open) { kit.current.src = o.checkout_url; kit.current.open(); opened.current = tab } else { tab.location.href = o.checkout_url; location.hash = `order-${o.order_id}` }
-    } catch (e) { tab?.close(); setBusy(false); setMessage((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
+    } catch (e) { if (tab !== window) tab?.close(); setBusy(false); setMessage((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
   }
   return (
     <div className="pay">
