@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource-variable/alexandria": "^6.0.0",
     "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
+    "@shopify/checkout-kit": "^4.1.0",
     "@supabase/supabase-js": "^2.121.0",
     "astronomy-engine": "^2.1.19",
     "react": "^19.3.1",

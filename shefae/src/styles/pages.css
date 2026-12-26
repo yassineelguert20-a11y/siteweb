@@ -180,3 +180,6 @@ input[type=file] { padding: 12px 16px } input[type=file]::file-selector-button {
 .birth h2:focus { outline: none }
 .options { display: grid; gap: 12px } .option { min-height: 56px; padding: 12px 20px; text-align: start; line-height: 1.7; background: #FFFDF9; border: 1px solid rgb(120 107 100 / .55); border-radius: 14px; cursor: pointer; transition: background .2s, border-color .2s } .option:hover { background: var(--lavender) } .option[aria-pressed=true] { background: var(--lavender); border-color: var(--brown-deep) }
 .narrow { max-width: 780px } .result { display: grid; gap: 34px } .result h2 { font-size: clamp(28px, 4vw, 38px); margin-bottom: 10px } .result h3 { font-size: 22px; margin-bottom: 6px } .result p { font-size: 18px; line-height: 2; max-width: 40em } .result section + section { padding-top: 30px; border-top: 1px solid rgb(120 107 100 / .3) }
+.pay-over { display: grid; gap: 18px; justify-items: center; max-width: 22em; text-align: center; direction: rtl; font: 400 18px/1.8 var(--body, inherit); color: var(--ivory) }
+shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
+.pay-over .btn { background: var(--ivory); border-color: var(--ivory); color: var(--ink) }

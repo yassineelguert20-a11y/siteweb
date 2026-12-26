@@ -3,7 +3,7 @@ import { useFormat, useT } from '../i18n'
 import { Link } from '../router'
 import type { PageProps } from '../App'
 import { useAuth } from '../services/auth'
-import { isDoor, callStore, errorCode, orderKeys, orderLink, saveOrder, type OrderView } from '../services/store'
+import { isDoor, callStore, errorCode, justPaid, orderKeys, orderLink, saveOrder, type OrderView } from '../services/store'
 import { PageHead } from '../components/PageHead'
 import { Price } from '../components/Price'
 import { TestSender, TestText } from '../components/TestResult'
@@ -33,7 +33,7 @@ export function OrderPage({ param }: PageProps) {
   useEffect(() => {
     if (!waiting) return
     const look = () => { if (!document.hidden) callStore<OrderView>('store-order', { action: 'view', ...orderKeys(id) }).then(setView, () => {}) }
-    const every = setInterval(look, 5000), stop = setTimeout(() => clearInterval(every), 30 * 60_000)
+    const every = setInterval(look, 3000), stop = setTimeout(() => clearInterval(every), 30 * 60_000)
     document.addEventListener('visibilitychange', look)
     return () => { clearInterval(every); clearTimeout(stop); document.removeEventListener('visibilitychange', look) }
   }, [waiting, id])
@@ -54,15 +54,16 @@ export function OrderPage({ param }: PageProps) {
 
   const { order, reading, files } = view, paid = order.status === 'paid', shopify = order.provider === 'shopify', texts = shopify ? { ...t.text, ...t.shopify } : t.text, link = orderLink(id)
   const door = isDoor({ id: order.product_id })
+  const confirming = shopify && order.status === 'created' && justPaid.has(id)
   const stage = reading ? stages.indexOf(reading.status) : -1
   return (
     <>
       <section className={`page-head ${paid ? 'sage' : 'rose'}`}><div className="wrap order-head">
         <div>
-          <h1>{t.head[order.status]}</h1>
-          <p className="lead">{door && paid ? (reading?.status === 'awaiting_details' ? all.tests.order.need : all.tests.order.paidLead) : paid && reading?.status === 'awaiting_details' ? t.nextDetails : texts[order.status]}</p>
+          <h1>{confirming ? t.confirming : t.head[order.status]}</h1>
+          <p className="lead">{door && paid ? (reading?.status === 'awaiting_details' ? all.tests.order.need : all.tests.order.paidLead) : paid && reading?.status === 'awaiting_details' ? t.nextDetails : confirming ? t.confirmingText : texts[order.status]}</p>
           {order.mode === 'sandbox' && <p className="notice test-mode">{t.sandbox}</p>}
-          {!paid && order.status !== 'refunded' && <div className="row gap-s">
+          {!paid && !confirming && order.status !== 'refunded' && <div className="row gap-s">
             {(order.status === 'created' || order.status === 'pending') && <button className="btn" disabled={busy} onClick={() => act(() => (shopify ? load() : callStore('paypal-capture-order', orderKeys(id))), shopify ? undefined : load)}>{t.check}</button>}
             {order.status !== 'pending' && <Link className="btn quiet" to={`checkout-${order.product_id}`}>{t.again}</Link>}</div>}
         </div>
@@ -71,7 +72,7 @@ export function OrderPage({ param }: PageProps) {
           <div><dt>{t.amount}</dt><dd><Price amount={order.amount} currency={order.currency} /></dd></div>
           <div><dt>{t.number}</dt><dd><bdi dir="ltr">{order.id.slice(0, 8).toUpperCase()}</bdi></dd></div>
           <div><dt>{t.date}</dt><dd>{f.full(new Date(order.paid_at ?? order.created_at))}</dd></div>
-          <div><dt>{t.email}</dt><dd><bdi dir="ltr">{order.email}</bdi></dd></div>
+          {order.email && <div><dt>{t.email}</dt><dd><bdi dir="ltr">{order.email}</bdi></dd></div>}
         </dl>
       </div></section>
       <p role="alert" className="error order-note">{note}</p>

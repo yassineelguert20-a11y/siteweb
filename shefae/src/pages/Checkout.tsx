@@ -4,7 +4,8 @@ import { Link } from '../router'
 import type { PageProps } from '../App'
 import { useAuth } from '../services/auth'
 import { readTest, testReady } from '../services/test'
-import { isDoor, callStore, errorCode, loadPayPal, orderKeys, saveOrder, useProducts, type PayPalButtons, type Product } from '../services/store'
+import type { ShopifyCheckout } from '@shopify/checkout-kit'
+import { isDoor, callStore, errorCode, justPaid, loadPayPal, orderKeys, saveOrder, useProducts, type OrderView, type PayPalButtons, type Product } from '../services/store'
 import { useStoredState } from '../services/storage'
 import { ArchArt, artFor } from '../components/ArchArt'
 import { ProductsState } from '../components/BuyLink'
@@ -81,54 +82,91 @@ function Pay({ product, email, onBadEmail }: { product: Product; email: string; 
   )
 }
 
-/** Shopify's own payment page. */
-function ShopifyPay({ product, email, onBadEmail }: { product: Product; email: string; onBadEmail: () => void }) {
+const country = () => ({ 'Asia/Riyadh': 'SA', 'Asia/Dubai': 'AE', 'Africa/Casablanca': 'MA' })[Intl.DateTimeFormat().resolvedOptions().timeZone as string]
+const WINDOW = 'shefae-pay'
+
+/** Shopify's payment page in a small window over the site (a tab on phones). It closes by itself after the payment. */
+function ShopifyPay({ product }: { product: Product }) {
   const t = useT().checkout
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const kit = useRef<ShopifyCheckout>(null)
+  const order = useRef('')
+  const opened = useRef<Window | null>(null)
+  // Loaded in advance, so nothing has to be fetched between the click and the window.
+  useEffect(() => { import('@shopify/checkout-kit/shopify-checkout').catch(() => {}) }, [])
   // Coming back with the browser's Back button must not leave the button busy.
   useEffect(() => { const back = () => setBusy(false); addEventListener('pageshow', back); return () => removeEventListener('pageshow', back) }, [])
+
+  useEffect(() => {
+    const el = kit.current!, stop = new AbortController(), { signal } = stop
+    const done = (id: string) => { if (signal.aborted) return; stop.abort(); el.close?.(); location.hash = `order-${id}` }
+    // Only the server's answer counts as paid; Shopify's window only tells us when to look.
+    const look = async () => {
+      const id = order.current
+      if (!id) return
+      try { const { order: o } = await callStore<OrderView>('store-order', { action: 'view', ...orderKeys(id) }); if (o.status === 'paid' || o.status === 'pending') done(id) } catch { /* next time */ }
+    }
+    const every = setInterval(look, 4000)
+    const shut = setInterval(() => { if (opened.current?.closed) { opened.current = null; el.close?.() } }, 700)
+    el.addEventListener('complete', () => { const id = order.current; justPaid.add(id); setTimeout(() => done(id), 1500) }, { signal })
+    el.addEventListener('close', () => { setBusy(false); if (!justPaid.has(order.current)) { setMessage(t.closed); look() } }, { signal })
+    return () => { stop.abort(); clearInterval(every); clearInterval(shut); el.close?.() }
+  }, [product.id])
+
   const pay = async () => {
-    if (!validEmail(email)) return onBadEmail()
     setBusy(true); setMessage('')
-    // Opened during the click, so browsers allow it. Shopify does not send the buyer back, so her order page waits here.
-    const tab = window.open('', '_blank')
+    // Opened during the click, so browsers allow it. Where they do not (some in-app browsers), this page itself goes to Shopify.
+    const w = Math.min(560, screen.availWidth), h = Math.min(820, screen.availHeight * 0.92), wide = matchMedia('(pointer: fine)').matches
+    const tab = window.open('', WINDOW, wide ? `popup,width=${w},height=${h},left=${screenX + (outerWidth - w) / 2},top=${screenY + (outerHeight - h) / 2}` : undefined)
+    try { if (tab) { tab.document.title = 'SHE FAE'; tab.document.body.innerHTML = `<p dir="rtl" style="font:18px/1.8 sans-serif;text-align:center;margin-top:40vh;color:#5e524c">${t.opening}</p>` } } catch { /* only a waiting text */ }
     try {
-      const o = await callStore<{ order_id: string; secret: string; checkout_url: string }>('shopify-checkout', { product_id: product.id, email: email.trim(), seen_price: product.price })
-      saveOrder(o.order_id, o.secret)
-      if (tab) { tab.opener = null; tab.location.href = o.checkout_url; location.hash = `order-${o.order_id}` } else location.assign(o.checkout_url)
+      const o = await callStore<{ order_id: string; secret: string; checkout_url: string }>('shopify-checkout', { product_id: product.id, seen_price: product.price, country: country() })
+      saveOrder(o.order_id, o.secret); order.current = o.order_id
+      if (!tab) return location.assign(o.checkout_url)
+      if (kit.current?.open) { kit.current.src = o.checkout_url; kit.current.open(); opened.current = tab } else { tab.location.href = o.checkout_url; location.hash = `order-${o.order_id}` }
     } catch (e) { tab?.close(); setBusy(false); setMessage((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
   }
   return (
     <div className="pay">
       <button className="btn" disabled={busy} onClick={pay}>{busy ? t.loading : t.shopify}</button>
+      <p className="fine">{t.methods}</p>
       <p role="alert" className="error">{message}</p>
+      <shopify-checkout ref={kit} target={WINDOW} telemetry="false" log-level="none">
+        <div slot="overlay" className="pay-over"><p>{t.inWindow}</p><button className="btn" onClick={() => kit.current?.focus()}>{t.toWindow}</button></div>
+      </shopify-checkout>
     </div>
   )
 }
 
 /** Shopify replaces PayPal for every product it can really charge for; until then PayPal keeps the shop open. */
-function Payment(props: { product: Product; email: string; onBadEmail: () => void }) {
-  const t = useT().checkout, id = props.product.id
+function Payment({ product }: { product: Product }) {
+  const t = useT().checkout, { account } = useAuth()
   const [shopify, setShopify] = useState<boolean | null>(null)
-  useEffect(() => {
-    let live = true
-    setShopify(null)
-    callStore<{ ready: string[] }>('shopify-checkout').then((s) => s.ready.includes(id), () => false).then((x) => { if (live) setShopify(x) })
-    return () => { live = false }
-  }, [id])
-  if (shopify === null) return <p role="status" className="loading">{t.loading}</p>
-  return shopify ? <ShopifyPay {...props} /> : <Pay {...props} />
-}
-
-export function Checkout({ param }: PageProps) {
-  const all = useT(), t = all.checkout, { products, failed, retry } = useProducts(), { account, status } = useAuth()
-  const product = products?.find((p) => p.id === param)
   const [email, setEmail] = useStoredState('shefae.checkout.email', '', 'session')
   const [bad, setBad] = useState(false)
   useEffect(() => { if (account) setEmail((e) => e || account.email) }, [account])
+  useEffect(() => {
+    let live = true
+    setShopify(null)
+    callStore<{ ready: string[] }>('shopify-checkout').then((s) => s.ready.includes(product.id), () => false).then((x) => { if (live) setShopify(x) })
+    return () => { live = false }
+  }, [product.id])
+  if (shopify === null) return <p role="status" className="loading">{t.loading}</p>
+  if (shopify) return <ShopifyPay product={product} />
+  return (
+    <>
+      <div className="field"><label htmlFor="pay-email">{t.email}</label>
+        <input id="pay-email" type="email" dir="ltr" autoComplete="email" maxLength={254} value={email} aria-invalid={bad} aria-describedby="pay-email-hint" onChange={(e) => { setEmail(e.target.value); setBad(false) }} />
+        <span id="pay-email-hint" className={bad ? 'error' : 'fine'}>{bad ? t.errors.email : t.emailHint}</span></div>
+      <Pay product={product} email={email} onBadEmail={() => { setBad(true); document.getElementById('pay-email')?.focus() }} />
+    </>
+  )
+}
 
-  const badEmail = () => { setBad(true); document.getElementById('pay-email')?.focus() }
+export function Checkout({ param }: PageProps) {
+  const all = useT(), t = all.checkout, { products, failed, retry } = useProducts(), { status } = useAuth()
+  const product = products?.find((p) => p.id === param)
 
   if (!products) return <PageHead tone="rose" title={t.title}><ProductsState failed={failed} retry={retry} /></PageHead>
   if (!product) return <PageHead tone="rose" title={t.title} lead={t.unknown}><Link className="btn" to="shop">{all.shop.visit}</Link></PageHead>
@@ -145,10 +183,7 @@ export function Checkout({ param }: PageProps) {
       </div>
       <div className="birth">
         <div className="total"><span>{t.total}</span><strong><Price amount={product.price} currency={product.currency} /></strong><span className="fine">{all.shop.once}</span></div>
-        <div className="field"><label htmlFor="pay-email">{t.email}</label>
-          <input id="pay-email" type="email" dir="ltr" autoComplete="email" maxLength={254} value={email} aria-invalid={bad} aria-describedby="pay-email-hint" onChange={(e) => { setEmail(e.target.value); setBad(false) }} />
-          <span id="pay-email-hint" className={bad ? 'error' : 'fine'}>{bad ? t.errors.email : t.emailHint}</span></div>
-        <Payment product={product} email={email} onBadEmail={badEmail} />
+        <Payment product={product} />
         <p className="fine">{t.secure} {status === 'out' && <>{t.guest} <Link to="account">{t.signIn}</Link></>}</p>
       </div>
     </div></section>

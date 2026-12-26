@@ -10,7 +10,7 @@ export interface Product { id: string; name: string; description: string; price:
 export type OrderStatus = 'created' | 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded'
 export type ReadingStatus = 'awaiting_details' | 'pending' | 'in_progress' | 'completed'
 export interface OrderView {
-  order: { id: string; product_id: string; product_name: string; amount: number; currency: string; status: OrderStatus; provider?: 'paypal' | 'shopify'; mode: 'sandbox' | 'live'; email: string; created_at: string; paid_at: string | null; has_account: boolean }
+  order: { id: string; product_id: string; product_name: string; amount: number; currency: string; status: OrderStatus; provider?: 'paypal' | 'shopify'; mode: 'sandbox' | 'live'; email: string | null; created_at: string; paid_at: string | null; has_account: boolean }
   files: { id: string; title: string }[]
   reading: { status: ReadingStatus; submitted_at: string | null; completed_at: string | null; reply?: string | null; has_file?: boolean } | null
 }
@@ -60,6 +60,8 @@ export function saveOrder(id: string, secret: string) {
   memory = { ...savedOrders(), [id]: secret }
   try { localStorage.setItem(KEY, JSON.stringify(memory)) } catch { /* kept in memory for this visit */ }
 }
+/** Orders Shopify's window has just reported as paid. It only changes the waiting text: the server still decides. */
+export const justPaid = new Set<string>()
 export const orderKeys = (id: string) => ({ order_id: id, secret: savedOrders()[id] ?? memory[id] })
 export const orderLink = (id: string) => { const s = orderKeys(id).secret; return s ? `${location.origin}${location.pathname}#order-${id}.${s}` : '' }
 

@@ -42,6 +42,9 @@ Shopify replaces PayPal. The switch happens by itself, per product, once all of 
   variant per service: SKU `SHEFAE-<product id>` (for example `SHEFAE-chart`) and the same USD price as `products`.
 - Shopify webhooks `Order payment` and `Order update` (JSON) point to `<project URL>/functions/v1/shopify-webhook`.
 
+The payment page opens in a small window (a tab on phones) through Shopify's Checkout Kit. The customer types her email there; the
+webhook copies it to the order.
+
 If a price differs, that product is not offered through Shopify. Change it in both places.
 
 Daily work, in Supabase, Table Editor, `reading_requests`: read the customer's details, set `status` to `in_progress`, write

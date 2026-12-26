@@ -94,7 +94,7 @@ before(async () => {
     insert into auth.users values ('${A}'), ('${B}');
     create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
-  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql', '20261226_shopify.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
+  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql', '20261226_shopify.sql', '20261226_shopify_email.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
   writeFileSync(join(dir, 'rest.conf'), `db-uri = "postgres://authenticator@localhost:${PG}/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "${SECRET}"\nserver-port = ${REST}\n`)
   kids.push(spawn(POSTGREST, [join(dir, 'rest.conf')], { stdio: 'ignore' }))
   listen(PP, paypalServer); listen(SHOP, shopServer); listen(GATE, gateway)
@@ -268,19 +268,19 @@ test('guest order can be moved to one account, with the secret link only', async
   assert.ok((await rest('product_access?select=order_id', userJwt(A))).body.some((x) => x.order_id === o.order_id))
 })
 
-const shopBuy = (product, price, user) => call('shopify-checkout', { product_id: product, email: 'guest@test.dev', seen_price: price }, user)
+const shopBuy = (product, price, user) => call('shopify-checkout', { product_id: product, seen_price: price, country: 'SA' }, user)
 let sid = 1000
 const shopOrder = (o, product, x = {}) => ({ id: ++sid, financial_status: 'paid', total_price_set: { shop_money: { amount: '40.00', currency_code: 'USD' } }, email: 'b@test.dev', note_attributes: [{ name: 'shefae_order', value: o.order_id }], line_items: [{ sku: `SHEFAE-${product}`, quantity: 1 }], ...x })
 const shopHook = (order, { topic = 'orders/paid', key = randomUUID(), secret = 'whs', domain = 's.myshopify.com' } = {}) => { const raw = JSON.stringify(order); return call('shopify-webhook', raw, null, { 'x-shopify-topic': topic, 'x-shopify-webhook-id': key, 'x-shopify-shop-domain': domain, 'x-shopify-hmac-sha256': createHmac('sha256', secret).update(raw).digest('base64') }) }
 
 test('shopify: offered only where its price equals ours, at the right price', async () => {
+  sh.down = true; const lost = await shopBuy('chart', 40); assert.equal(lost.error, 'server'); assert.equal(psql(`select status from orders where provider='shopify'`), 'failed'); sh.down = false
   const s = await (await fetch(`http://localhost:${fnPort['shopify-checkout']}`)).json()
   assert.deepEqual(s.ready.sort(), ['chart', 'dreams', 'self_love'])
   assert.equal((await shopBuy('palm', 40)).error, 'payments_off'); assert.equal((await shopBuy('chart', 1)).error, 'price_changed'); assert.equal((await shopBuy('nope', 1)).error, 'product_unavailable')
   const o = await shopBuy('chart', 40), cart = sh.carts.at(-1)
-  assert.match(o.checkout_url, /^https:\/\/s\.myshopify\.com\//); assert.equal(cart.lines[0].merchandiseId, 'gid/chart'); assert.equal(cart.lines[0].quantity, 1); assert.equal(cart.attributes[0].value, o.order_id)
+  assert.match(o.checkout_url, /^https:\/\/s\.myshopify\.com\//); assert.equal(cart.lines[0].merchandiseId, 'gid/chart'); assert.equal(cart.lines[0].quantity, 1); assert.equal(cart.attributes[0].value, o.order_id); assert.deepEqual(cart.buyerIdentity, { countryCode: 'SA' }); assert.ok(cart.lines[0].attributes[0].value.endsWith(`#order-${o.order_id}.${o.secret}`))
   assert.equal(status(o), 'created'); assert.equal(access(o), '0')
-  sh.down = true; assert.deepEqual(await (await fetch(`http://localhost:${fnPort['shopify-checkout']}`)).json(), { ready: [], missing: 'connection' }); sh.down = false
 })
 test('shopify: only a signed paid order for that service unlocks it, once', async () => {
   const o = await shopBuy('chart', 40), good = shopOrder(o, 'chart')
@@ -291,7 +291,7 @@ test('shopify: only a signed paid order for that service unlocks it, once', asyn
   assert.equal((await shopHook(good, { key: 'k1' })).result, 'paid'); assert.equal((await shopHook(good, { key: 'k1' })).duplicate, true)
   assert.equal((await shopHook(good, { topic: 'orders/updated' })).result, 'paid')
   assert.equal(status(o), 'paid'); assert.equal(access(o), '1'); assert.equal(psql(`select count(*) from payments where order_id='${o.order_id}'`), '1')
-  const v = await call('store-order', { action: 'view', ...o }); assert.equal(v.order.provider, 'shopify'); assert.equal(v.reading.status, 'awaiting_details')
+  const v = await call('store-order', { action: 'view', ...o }); assert.equal(v.order.provider, 'shopify'); assert.equal(v.order.email, 'b@test.dev'); assert.equal(v.reading.status, 'awaiting_details')
   const p = await shopBuy('chart', 40); assert.equal((await shopHook({ ...good, note_attributes: [{ name: 'shefae_order', value: p.order_id }] })).result, 'capture_mismatch'); assert.equal(access(p), '0')
   assert.equal((await shopHook({ ...good, financial_status: 'refunded' }, { topic: 'orders/updated' })).result, 'refunded'); assert.equal(access(o), '0')
   assert.equal((await shopHook(good)).result, 'refunded')

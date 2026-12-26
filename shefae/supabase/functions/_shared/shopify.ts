@@ -23,9 +23,14 @@ export async function storefront(query: string, variables: object = {}): Promise
 }
 
 export interface Variant { id: string; sku: string; availableForSale: boolean; price: { amount: string; currencyCode: string } }
+let kept: { list: Variant[]; until: number } | null = null
+/** Remembered for a minute, so the pay button answers faster. Shopify always charges its own current price. */
 export async function variants(): Promise<Variant[]> {
+  if (kept && Date.now() < kept.until) return kept.list
   const d = await storefront('query($h: String!) { product(handle: $h) { variants(first: 50) { nodes { id sku availableForSale price { amount currencyCode } } } } }', { h: HANDLE })
-  return d.product?.variants.nodes ?? []
+  const list: Variant[] = d.product?.variants.nodes ?? []
+  if (list.length) kept = { list, until: Date.now() + 60_000 }
+  return list
 }
 /** The variant to sell, only when Shopify asks exactly the price shown on SHE FAE. */
 export const matching = (list: Variant[], p: { id: string; price: number | string; currency: string }) =>
