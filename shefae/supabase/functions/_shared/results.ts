@@ -18,7 +18,7 @@ const lon = (p: Planet, d: Date) => {
 }
 export function validZone(zone: string) { try { new Intl.DateTimeFormat('en', { timeZone: zone }); return true } catch { return false } }
 /** Local clock time in a zone, as an instant. Uses the zone's historical offsets. */
-function instant(date: string, time: string, zone: string) {
+export function instant(date: string, time: string, zone: string) {
   const wall = Date.parse(`${date}T${time}:00Z`)
   const offset = (t: number) => {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(t).map((x) => [x.type, +x.value]))

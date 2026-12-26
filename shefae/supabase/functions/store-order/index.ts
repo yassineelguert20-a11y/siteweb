@@ -3,6 +3,7 @@
  * POST { action, order_id, secret?, ... }: view | details | photo | download | cancel | claim
  */
 import { authorizedOrder, db, json, markUnpaid, must, type Order, paypalReady, readJson, Refusal, serve, settle } from '../_shared/store.ts'
+import { AUTOMATIC, autoReady, write } from '../_shared/auto.ts'
 import { isTest, QUESTIONS, validZone, writeResult } from '../_shared/results.ts'
 
 const BUCKET = 'store'
@@ -31,6 +32,12 @@ const files = async (order: Order) =>
 const reading = async (order: Order) =>
   must(await db.from('reading_requests').select('*').eq('order_id', order.id).maybeSingle())
 
+/** Keeps working after the answer has been sent. */
+const later = (work: Promise<unknown>) => {
+  const safe = work.catch((e) => console.error('later:', e.message))
+  ;(globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(safe)
+}
+
 serve(async (req) => {
   const body = await readJson(req)
   const { order, user, bySecret } = await authorizedOrder(req, body)
@@ -44,13 +51,14 @@ serve(async (req) => {
       }
       const open = await unlocked(order)
       const r = open ? await reading(order) : null
+      if (r?.automatic && r.status !== 'completed') later(write(order.id)) // picks up a reading whose writing was interrupted
       return json({
         order: {
           id: order.id, product_id: order.product_id, product_name: order.product_name, amount: order.amount, currency: order.currency,
           status: order.status, provider: order.provider, mode: order.mode, email: order.customer_email, created_at: order.created_at, paid_at: order.paid_at, has_account: !!order.user_id,
         },
         files: open ? (await files(order)).map(({ id, title }) => ({ id, title })) : [],
-        reading: r && { status: r.status, submitted_at: r.submitted_at, completed_at: r.completed_at, ...(r.status === 'completed' ? { reply: r.reply, has_file: !!r.reply_file } : {}) },
+        reading: r && { status: r.status, automatic: r.automatic, submitted_at: r.submitted_at, completed_at: r.completed_at, ...(r.status === 'completed' ? { reply: r.reply, has_file: !!r.reply_file } : {}) },
       })
     }
     case 'details': {
@@ -97,9 +105,11 @@ serve(async (req) => {
         if (!photos.length) throw new Refusal('photo')
         row.photos = photos
       }
-      const saved = must(await db.from('reading_requests').update({ ...row, details, status: 'pending', submitted_at: new Date().toISOString() })
+      const automatic = AUTOMATIC.includes(order.product_id) && autoReady() && !!must(await db.from('products').select('automatic').eq('id', order.product_id).single())?.automatic
+      const saved = must(await db.from('reading_requests').update({ ...row, details, automatic, status: 'pending', submitted_at: new Date().toISOString() })
         .eq('order_id', order.id).eq('status', 'awaiting_details').select('order_id'))
       if (!saved?.length) throw new Refusal('already_sent', 409)
+      if (automatic) later(write(order.id))
       return json({ status: 'pending' })
     }
     case 'photo': {

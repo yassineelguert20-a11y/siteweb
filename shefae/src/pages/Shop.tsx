@@ -1,12 +1,13 @@
 import { useT } from '../i18n'
 import { ProductCards } from '../components/ProductCards'
 import { PageHead } from '../components/PageHead'
+import { useProducts } from '../services/store'
 
 export function Shop() {
-  const s = useT().shop
+  const s = useT().shop, mixed = useProducts().products?.some((p) => p.automatic)
   return (
     <>
-      <PageHead tone="rose" title={s.title} lead={s.lead} />
+      <PageHead tone="rose" title={s.title} lead={mixed ? s.leadMixed : s.lead} />
       <section className="band"><div className="wrap">
         <ProductCards />
         <p className="fine">{s.payment}</p>

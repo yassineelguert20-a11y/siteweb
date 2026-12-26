@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useT } from '../i18n'
 import { useAuth } from '../services/auth'
 import { loadProfile } from '../services/profile'
-import { callStore, errorCode, orderKeys } from '../services/store'
+import { callStore, errorCode, orderKeys, useProducts } from '../services/store'
 import { useStoredState } from '../services/storage'
 import { supabase } from '../services/supabase'
 
@@ -21,6 +21,7 @@ export function ReadingForm({ orderId, productId, done }: { orderId: string; pro
   const all = useT(), t = all.reading, c = all.chart, form = forms[productId], { account } = useAuth()
   const [v, setV] = useStoredState(`shefae.reading.${orderId}`, blank, 'session')
   const [photos, setPhotos] = useState<File[]>([])
+  const automatic = useProducts().products?.find((p) => p.id === productId)?.automatic
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
@@ -74,7 +75,7 @@ export function ReadingForm({ orderId, productId, done }: { orderId: string; pro
       {form.photo && <div className="field"><label htmlFor="r-photo">{t.photo}</label><input id="r-photo" type="file" accept={types.join(',')} multiple onChange={(e) => pick(e.target.files)} aria-describedby="r-photo-hint" /><span id="r-photo-hint" className="fine">{t.photoHint}</span></div>}
       <p role="alert" className="error">{error}</p>
       <div className="row"><button className="btn" disabled={busy}>{busy ? t.sending : t.send}</button></div>
-      <p className="fine">{t.privacy}</p>
+      <p className="fine">{automatic ? t.privacyAuto : t.privacy}</p>
     </form>
   )
 }

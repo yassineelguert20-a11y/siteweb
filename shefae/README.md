@@ -47,6 +47,10 @@ webhook copies it to the order.
 
 If a price differs, that product is not offered through Shopify. Change it in both places.
 
+Automatic readings (`supabase/functions/_shared/auto.ts`): `chart`, `partner` and `energy` can be written by Claude right after
+the customer sends her details. A product does this only when `products.automatic` is true and the secret `ANTHROPIC_API_KEY`
+is set; its card then says so. After three failed tries the reading waits for a person as `pending`. Optional: `READING_MODEL`.
+
 Daily work, in Supabase, Table Editor, `reading_requests`: read the customer's details, set `status` to `in_progress`, write
 `reply` (or upload a file to the private bucket `store` and put its path in `reply_file`), then set `status` to `completed`.
 Orders with `mode` = `sandbox` are tests.

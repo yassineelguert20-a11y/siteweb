@@ -6,13 +6,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabaseEnv } from '../config'
 import { supabase } from './supabase'
 
-export interface Product { id: string; name: string; description: string; price: number; currency: string; kind: 'reading' | 'download' }
+export interface Product { id: string; name: string; description: string; price: number; currency: string; kind: 'reading' | 'download'; automatic?: boolean }
 export type OrderStatus = 'created' | 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded'
 export type ReadingStatus = 'awaiting_details' | 'pending' | 'in_progress' | 'completed'
 export interface OrderView {
   order: { id: string; product_id: string; product_name: string; amount: number; currency: string; status: OrderStatus; provider?: 'paypal' | 'shopify'; mode: 'sandbox' | 'live'; email: string | null; created_at: string; paid_at: string | null; has_account: boolean }
   files: { id: string; title: string }[]
-  reading: { status: ReadingStatus; submitted_at: string | null; completed_at: string | null; reply?: string | null; has_file?: boolean } | null
+  reading: { status: ReadingStatus; automatic?: boolean; submitted_at: string | null; completed_at: string | null; reply?: string | null; has_file?: boolean } | null
 }
 
 // ── Products ──
@@ -22,7 +22,7 @@ export const isDoor = (p: { id: string }) => p.id.startsWith('self_')
 let cache: Promise<Product[]> | null = null
 const loadProducts = () => (cache ??= (async () => {
   if (!supabase) throw new Error('store is not configured')
-  const { data, error } = await supabase.from('products').select('id, name, description, price, currency, kind').order('sort')
+  const { data, error } = await supabase.from('products').select('id, name, description, price, currency, kind, automatic').order('sort')
   if (error) throw new Error(error.message)
   return data as Product[]
 })().catch((e) => { cache = null; throw e }))

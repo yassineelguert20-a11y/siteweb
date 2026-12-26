@@ -40,6 +40,14 @@ export function OrderPage({ param }: PageProps) {
 
   useEffect(() => { if (view?.order.status === 'paid') clearPaying(id) }, [view, id])
 
+  // An automatic reading takes a few minutes: this page shows it as soon as it is ready.
+  const writing = !!view?.reading?.automatic && (view.reading.status === 'pending' || view.reading.status === 'in_progress')
+  useEffect(() => {
+    if (!writing) return
+    const every = setInterval(() => { if (!document.hidden) callStore<OrderView>('store-order', { action: 'view', ...orderKeys(id) }).then(setView, () => {}) }, 6000)
+    return () => clearInterval(every)
+  }, [writing, id])
+
   const act = async (work: () => Promise<unknown>, after?: () => void) => {
     setBusy(true); setNote('')
     try { await work(); after?.() } catch (e) { setNote((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
@@ -87,7 +95,8 @@ export function OrderPage({ param }: PageProps) {
           <ol className="stages">{stages.map((s, i) => <li key={s} className={i < stage || reading.status === 'completed' ? 'past' : i === stage ? 'now' : ''} aria-current={i === stage ? 'step' : undefined}><strong>{t.stages[s].title}</strong><p>{t.stages[s].text}</p></li>)}</ol></div>
         <div>
           {reading.status === 'awaiting_details' ? <ReadingForm orderId={id} productId={order.product_id} done={load} />
-            : reading.status === 'completed' ? <div className="reply"><h2>{t.reply}</h2>{reading.reply && <p>{reading.reply}</p>}{reading.has_file && <button className="btn" disabled={busy} onClick={() => download('reply')}>{t.download}</button>}</div>
+            : reading.status === 'completed' ? <div className="reply"><h2>{t.reply}</h2>{reading.reply && (reading.reply.startsWith('## ') ? <TestText text={reading.reply} /> : <p>{reading.reply}</p>)}{reading.automatic && <p className="fine">{t.byAi}</p>}{reading.has_file && <button className="btn" disabled={busy} onClick={() => download('reply')}>{t.download}</button>}</div>
+              : writing ? <div role="status"><h2>{t.writing}</h2><p className="loading">{t.writingText}</p></div>
               : <div><h2>{t.received}</h2><p>{t.receivedText(f.date(new Date(reading.submitted_at!)))}</p></div>}
         </div>
       </div></section>}
