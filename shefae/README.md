@@ -25,6 +25,8 @@ edit them there and the site follows. The amount charged is always read from tha
 | `paypal-create-order` | checks product and price, creates the order here and at PayPal |
 | `paypal-capture-order` | reads the PayPal order, checks amount, currency and order, captures it, unlocks the product |
 | `paypal-webhook` | verifies PayPal's signature, ignores duplicates, handles closed pages, pending payments and refunds |
+| `shopify-checkout` | offers a product only if Shopify has it at the same price; creates the order here and a Shopify cart, returns Shopify's checkout address |
+| `shopify-webhook` | verifies Shopify's signature, ignores duplicates, unlocks paid orders, closes refunded ones |
 | `store-order` | order page: status, reading details, photo upload, 5-minute download links, moving a guest order to an account |
 
 Secrets (Supabase, Edge Functions, Secrets): `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, and
@@ -32,6 +34,15 @@ Secrets (Supabase, Edge Functions, Secrets): `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_
 the same environment. The site shows "payment not available" until both are set.
 
 Webhook address: `<project URL>/functions/v1/paypal-webhook`, events `Checkout order approved` and all `Payment capture` events.
+
+Shopify, beside PayPal. The button appears by itself, per product, once all of this is true:
+
+- Secrets `SHOPIFY_STOREFRONT_TOKEN` (public Storefront token) and `SHOPIFY_WEBHOOK_SECRET` are set. Optional: `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_PRODUCT_HANDLE`.
+- The shop has one product with the handle `she-fae`, no shipping, available to the Storefront token's sales channel, with one
+  variant per service: SKU `SHEFAE-<product id>` (for example `SHEFAE-chart`) and the same USD price as `products`.
+- Shopify webhooks `Order payment` and `Order update` (JSON) point to `<project URL>/functions/v1/shopify-webhook`.
+
+If a price differs, that product is not offered through Shopify. Change it in both places.
 
 Daily work, in Supabase, Table Editor, `reading_requests`: read the customer's details, set `status` to `in_progress`, write
 `reply` (or upload a file to the private bucket `store` and put its path in `reply_file`), then set `status` to `completed`.

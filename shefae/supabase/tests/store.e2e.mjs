@@ -14,8 +14,8 @@ import { join } from 'node:path'
 const { PG_BIN, POSTGREST, DENO } = process.env
 const root = new URL('../', import.meta.url).pathname
 const dir = mkdtempSync('/tmp/shefae-'); chmodSync(dir, 0o777)
-const SECRET = 'x'.repeat(40), PG = 5499, REST = 5498, GATE = 5497, PP = 5496
-const fnPort = { 'paypal-create-order': 5490, 'paypal-capture-order': 5491, 'paypal-webhook': 5492, 'store-order': 5493 }
+const SECRET = 'x'.repeat(40), PG = 5499, REST = 5498, GATE = 5497, PP = 5496, SHOP = 5489
+const fnPort = { 'paypal-create-order': 5490, 'paypal-capture-order': 5491, 'paypal-webhook': 5492, 'store-order': 5493, 'shopify-checkout': 5494, 'shopify-webhook': 5495 }
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const jwt = (p) => { const d = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ exp: 4e9, ...p })}`; return `${d}.${createHmac('sha256', SECRET).update(d).digest('base64url')}` }
 const SERVICE = jwt({ role: 'service_role' }), ANON = jwt({ role: 'anon' })
@@ -54,6 +54,14 @@ function paypalServer(q, r) {
   if ((m = q.url.match(/captures\/(\w+)$/))) return pp.captures[m[1]] ? send(r, 200, pp.captures[m[1]]) : send(r, 404, {})
   send(r, 404, {})
 }
+// ── Stand-in for Shopify's Storefront API ──
+const sh = { carts: [], prices: { chart: '40.0', dreams: '25.0', self_love: '10.0', palm: '39.0' }, down: false }
+function shopServer(q, r) {
+  if (q.headers['x-shopify-storefront-access-token'] !== 'sf' || sh.down) return send(r, 401, { errors: [{ message: 'no' }] })
+  const { query, variables: v } = JSON.parse(q.raw)
+  if (query.startsWith('query')) return send(r, 200, { data: { product: { variants: { nodes: Object.entries(sh.prices).map(([id, amount]) => ({ id: 'gid/' + id, sku: 'SHEFAE-' + id, availableForSale: true, price: { amount, currencyCode: 'USD' } })) } } } })
+  sh.carts.push(v.input); send(r, 200, { data: { cartCreate: { cart: { checkoutUrl: 'https://s.myshopify.com/cart/c/' + sh.carts.length }, userErrors: [] } } })
+}
 // ── Stand-in for the Supabase gateway: Auth and Storage are minimal, the database API is the real PostgREST ──
 const stored = new Set(['products/guide.pdf', 'replies/r1.pdf'])
 async function gateway(q, r) {
@@ -86,13 +94,13 @@ before(async () => {
     insert into auth.users values ('${A}'), ('${B}');
     create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
-  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
+  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql', '20261226_shopify.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
   writeFileSync(join(dir, 'rest.conf'), `db-uri = "postgres://authenticator@localhost:${PG}/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "${SECRET}"\nserver-port = ${REST}\n`)
   kids.push(spawn(POSTGREST, [join(dir, 'rest.conf')], { stdio: 'ignore' }))
-  listen(PP, paypalServer); listen(GATE, gateway)
+  listen(PP, paypalServer); listen(SHOP, shopServer); listen(GATE, gateway)
   for (const [name, port] of Object.entries(fnPort)) kids.push(spawn(DENO, ['run', '-A', join(root, 'functions', name, 'index.ts')], {
     cwd: '/tmp', stdio: ['ignore', 'ignore', process.env.SHOW ? 'inherit' : 'ignore'],
-    env: { ...process.env, DENO_SERVE_ADDRESS: `tcp:127.0.0.1:${port}`, SUPABASE_URL: `http://localhost:${GATE}`, SUPABASE_SERVICE_ROLE_KEY: SERVICE, PAYPAL_CLIENT_ID: 'cid', PAYPAL_CLIENT_SECRET: 'csecret', PAYPAL_MODE: 'sandbox', PAYPAL_WEBHOOK_ID: 'WH', PAYPAL_TEST_BASE: `http://localhost:${PP}` },
+    env: { ...process.env, DENO_SERVE_ADDRESS: `tcp:127.0.0.1:${port}`, SUPABASE_URL: `http://localhost:${GATE}`, SUPABASE_SERVICE_ROLE_KEY: SERVICE, PAYPAL_CLIENT_ID: 'cid', PAYPAL_CLIENT_SECRET: 'csecret', PAYPAL_MODE: 'sandbox', PAYPAL_WEBHOOK_ID: 'WH', PAYPAL_TEST_BASE: `http://localhost:${PP}`, SHOPIFY_STORE_DOMAIN: 's.myshopify.com', SHOPIFY_STOREFRONT_TOKEN: 'sf', SHOPIFY_WEBHOOK_SECRET: 'whs', SHOPIFY_TEST_BASE: `http://localhost:${SHOP}` },
   }))
   await up(`http://localhost:${REST}`); for (const p of Object.values(fnPort)) await up(`http://localhost:${p}`)
 })
@@ -258,4 +266,39 @@ test('guest order can be moved to one account, with the secret link only', async
   assert.equal((await call('store-order', { action: 'claim', order_id: o.order_id }, A)).error, 'not_found')
   assert.equal((await call('store-order', { action: 'claim', ...o }, A)).ok, true); assert.equal((await call('store-order', { action: 'claim', ...o }, B)).error, 'already_claimed')
   assert.ok((await rest('product_access?select=order_id', userJwt(A))).body.some((x) => x.order_id === o.order_id))
+})
+
+const shopBuy = (product, price, user) => call('shopify-checkout', { product_id: product, email: 'guest@test.dev', seen_price: price }, user)
+let sid = 1000
+const shopOrder = (o, product, x = {}) => ({ id: ++sid, financial_status: 'paid', total_price_set: { shop_money: { amount: '40.00', currency_code: 'USD' } }, email: 'b@test.dev', note_attributes: [{ name: 'shefae_order', value: o.order_id }], line_items: [{ sku: `SHEFAE-${product}`, quantity: 1 }], ...x })
+const shopHook = (order, { topic = 'orders/paid', key = randomUUID(), secret = 'whs', domain = 's.myshopify.com' } = {}) => { const raw = JSON.stringify(order); return call('shopify-webhook', raw, null, { 'x-shopify-topic': topic, 'x-shopify-webhook-id': key, 'x-shopify-shop-domain': domain, 'x-shopify-hmac-sha256': createHmac('sha256', secret).update(raw).digest('base64') }) }
+
+test('shopify: offered only where its price equals ours, at the right price', async () => {
+  const s = await (await fetch(`http://localhost:${fnPort['shopify-checkout']}`)).json()
+  assert.deepEqual(s.ready.sort(), ['chart', 'dreams', 'self_love'])
+  assert.equal((await shopBuy('palm', 40)).error, 'payments_off'); assert.equal((await shopBuy('chart', 1)).error, 'price_changed'); assert.equal((await shopBuy('nope', 1)).error, 'product_unavailable')
+  const o = await shopBuy('chart', 40), cart = sh.carts.at(-1)
+  assert.match(o.checkout_url, /^https:\/\/s\.myshopify\.com\//); assert.equal(cart.lines[0].merchandiseId, 'gid/chart'); assert.equal(cart.lines[0].quantity, 1); assert.equal(cart.attributes[0].value, o.order_id)
+  assert.equal(status(o), 'created'); assert.equal(access(o), '0')
+  sh.down = true; assert.deepEqual(await (await fetch(`http://localhost:${fnPort['shopify-checkout']}`)).json(), { ready: [], missing: 'connection' }); sh.down = false
+})
+test('shopify: only a signed paid order for that service unlocks it, once', async () => {
+  const o = await shopBuy('chart', 40), good = shopOrder(o, 'chart')
+  assert.equal((await shopHook(good, { secret: 'bad' })).error, 'signature'); assert.equal((await shopHook(good, { domain: 'x.myshopify.com' })).error, 'signature')
+  assert.equal((await shopHook(shopOrder(o, 'dreams'))).result, 'other product'); assert.equal((await shopHook({ ...good, test: true })).result, 'test order')
+  assert.equal((await shopHook({ ...good, note_attributes: [] })).result, 'not ours'); assert.equal((await shopHook({ ...good, financial_status: 'partially_paid' })).result, 'ignored')
+  assert.equal((await shopHook({ ...good, financial_status: 'pending' }, { topic: 'orders/updated' })).result, 'pending'); assert.equal(access(o), '0')
+  assert.equal((await shopHook(good, { key: 'k1' })).result, 'paid'); assert.equal((await shopHook(good, { key: 'k1' })).duplicate, true)
+  assert.equal((await shopHook(good, { topic: 'orders/updated' })).result, 'paid')
+  assert.equal(status(o), 'paid'); assert.equal(access(o), '1'); assert.equal(psql(`select count(*) from payments where order_id='${o.order_id}'`), '1')
+  const v = await call('store-order', { action: 'view', ...o }); assert.equal(v.order.provider, 'shopify'); assert.equal(v.reading.status, 'awaiting_details')
+  const p = await shopBuy('chart', 40); assert.equal((await shopHook({ ...good, note_attributes: [{ name: 'shefae_order', value: p.order_id }] })).result, 'capture_mismatch'); assert.equal(access(p), '0')
+  assert.equal((await shopHook({ ...good, financial_status: 'refunded' }, { topic: 'orders/updated' })).result, 'refunded'); assert.equal(access(o), '0')
+  assert.equal((await shopHook(good)).result, 'refunded')
+})
+test('shopify: a discounted payment is recorded as paid; PayPal orders cannot be opened this way', async () => {
+  const o = await shopBuy('dreams', 25); assert.equal((await shopHook(shopOrder(o, 'dreams', { total_price_set: { shop_money: { amount: '20.00', currency_code: 'USD' } } }))).result, 'paid')
+  assert.equal(psql(`select amount from payments where order_id='${o.order_id}'`), '20.00')
+  const p = await buy('chart', 40); assert.equal((await shopHook(shopOrder(p, 'chart'))).result, 'not ours'); assert.equal(access(p), '0')
+  assert.ok((await rest('rpc/record_shopify', ANON, { method: 'POST', body: JSON.stringify({ p_order: p.order_id, p_shopify: '1', p_status: 'COMPLETED', p_paid: 1, p_currency: 'USD', p_email: null }) })).status >= 400)
 })

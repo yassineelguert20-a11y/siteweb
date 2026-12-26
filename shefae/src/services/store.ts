@@ -10,7 +10,7 @@ export interface Product { id: string; name: string; description: string; price:
 export type OrderStatus = 'created' | 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded'
 export type ReadingStatus = 'awaiting_details' | 'pending' | 'in_progress' | 'completed'
 export interface OrderView {
-  order: { id: string; product_id: string; product_name: string; amount: number; currency: string; status: OrderStatus; mode: 'sandbox' | 'live'; email: string; created_at: string; paid_at: string | null; has_account: boolean }
+  order: { id: string; product_id: string; product_name: string; amount: number; currency: string; status: OrderStatus; provider?: 'paypal' | 'shopify'; mode: 'sandbox' | 'live'; email: string; created_at: string; paid_at: string | null; has_account: boolean }
   files: { id: string; title: string }[]
   reading: { status: ReadingStatus; submitted_at: string | null; completed_at: string | null; reply?: string | null; has_file?: boolean } | null
 }
@@ -38,7 +38,7 @@ export function useProducts() {
 // ── Edge Functions ──
 export class StoreError extends Error { constructor(public code: string) { super(code) } }
 
-export async function callStore<T>(fn: 'paypal-create-order' | 'paypal-capture-order' | 'store-order', body?: object): Promise<T> {
+export async function callStore<T>(fn: 'paypal-create-order' | 'paypal-capture-order' | 'store-order' | 'shopify-checkout', body?: object): Promise<T> {
   const headers: Record<string, string> = { apikey: supabaseEnv.key, 'Content-Type': 'application/json' }
   const session = (await supabase!.auth.getSession()).data.session
   if (session) headers.Authorization = `Bearer ${session.access_token}`

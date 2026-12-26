@@ -47,7 +47,7 @@ serve(async (req) => {
       return json({
         order: {
           id: order.id, product_id: order.product_id, product_name: order.product_name, amount: order.amount, currency: order.currency,
-          status: order.status, mode: order.mode, email: order.customer_email, created_at: order.created_at, paid_at: order.paid_at, has_account: !!order.user_id,
+          status: order.status, provider: order.provider, mode: order.mode, email: order.customer_email, created_at: order.created_at, paid_at: order.paid_at, has_account: !!order.user_id,
         },
         files: open ? (await files(order)).map(({ id, title }) => ({ id, title })) : [],
         reading: r && { status: r.status, submitted_at: r.submitted_at, completed_at: r.completed_at, ...(r.status === 'completed' ? { reply: r.reply, has_file: !!r.reply_file } : {}) },

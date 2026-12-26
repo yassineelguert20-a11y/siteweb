@@ -28,6 +28,16 @@ export function OrderPage({ param }: PageProps) {
   }, [id])
   useEffect(() => { if (!secret && auth !== 'loading' && auth !== 'off') load() }, [load, secret, auth])
 
+  // Shopify confirms from its side: while she pays in the other tab, this page looks for the confirmation.
+  const waiting = view?.order.provider === 'shopify' && (view.order.status === 'created' || view.order.status === 'pending')
+  useEffect(() => {
+    if (!waiting) return
+    const look = () => { if (!document.hidden) callStore<OrderView>('store-order', { action: 'view', ...orderKeys(id) }).then(setView, () => {}) }
+    const every = setInterval(look, 5000), stop = setTimeout(() => clearInterval(every), 30 * 60_000)
+    document.addEventListener('visibilitychange', look)
+    return () => { clearInterval(every); clearTimeout(stop); document.removeEventListener('visibilitychange', look) }
+  }, [waiting, id])
+
   const act = async (work: () => Promise<unknown>, after?: () => void) => {
     setBusy(true); setNote('')
     try { await work(); after?.() } catch (e) { setNote((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
@@ -42,7 +52,7 @@ export function OrderPage({ param }: PageProps) {
   if (error) return <PageHead tone="sage" title={t.title} lead={error === 'not_found' ? t.notFound : t.errors.server}><div className="row"><button className="btn" onClick={load}>{all.journal.retry}</button><Link className="btn quiet" to={auth === 'in' ? 'account' : 'contact'}>{auth === 'in' ? all.nav.account : all.nav.contact}</Link></div></PageHead>
   if (!view) return <PageHead tone="sage" title={t.title}><p role="status" className="loading">{all.journal.loading}</p></PageHead>
 
-  const { order, reading, files } = view, paid = order.status === 'paid', link = orderLink(id)
+  const { order, reading, files } = view, paid = order.status === 'paid', shopify = order.provider === 'shopify', texts = shopify ? { ...t.text, ...t.shopify } : t.text, link = orderLink(id)
   const door = isDoor({ id: order.product_id })
   const stage = reading ? stages.indexOf(reading.status) : -1
   return (
@@ -50,10 +60,10 @@ export function OrderPage({ param }: PageProps) {
       <section className={`page-head ${paid ? 'sage' : 'rose'}`}><div className="wrap order-head">
         <div>
           <h1>{t.head[order.status]}</h1>
-          <p className="lead">{door && paid ? (reading?.status === 'awaiting_details' ? all.tests.order.need : all.tests.order.paidLead) : paid && reading?.status === 'awaiting_details' ? t.nextDetails : t.text[order.status]}</p>
+          <p className="lead">{door && paid ? (reading?.status === 'awaiting_details' ? all.tests.order.need : all.tests.order.paidLead) : paid && reading?.status === 'awaiting_details' ? t.nextDetails : texts[order.status]}</p>
           {order.mode === 'sandbox' && <p className="notice test-mode">{t.sandbox}</p>}
           {!paid && order.status !== 'refunded' && <div className="row gap-s">
-            {(order.status === 'created' || order.status === 'pending') && <button className="btn" disabled={busy} onClick={() => act(() => callStore('paypal-capture-order', orderKeys(id)), load)}>{t.check}</button>}
+            {(order.status === 'created' || order.status === 'pending') && <button className="btn" disabled={busy} onClick={() => act(() => (shopify ? load() : callStore('paypal-capture-order', orderKeys(id))), shopify ? undefined : load)}>{t.check}</button>}
             {order.status !== 'pending' && <Link className="btn quiet" to={`checkout-${order.product_id}`}>{t.again}</Link>}</div>}
         </div>
         <dl className="receipt">
