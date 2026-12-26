@@ -183,3 +183,6 @@ input[type=file] { padding: 12px 16px } input[type=file]::file-selector-button {
 .pay-over { display: grid; gap: 18px; justify-items: center; max-width: 22em; text-align: center; direction: rtl; font: 400 18px/1.8 var(--body, inherit); color: var(--ivory) }
 shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 .pay-over .btn { background: var(--ivory); border-color: var(--ivory); color: var(--ink) }
+
+/* A paid order that is waiting for her */
+.paid-order { background: var(--sage); border-bottom: 1px solid var(--line); animation: arrive .6s ease-out } .paid-order .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-block: 14px } .paid-order p { flex: 1 1 16em } .paid-order strong { font-weight: 600 } .paid-order .btn { min-height: 44px; padding: 4px 22px; font-size: 15.5px }

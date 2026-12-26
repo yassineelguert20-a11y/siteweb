@@ -58,8 +58,21 @@ export function savedOrders(): Record<string, string> {
 let memory: Record<string, string> = {}
 export function saveOrder(id: string, secret: string) {
   memory = { ...savedOrders(), [id]: secret }
-  try { localStorage.setItem(KEY, JSON.stringify(memory)) } catch { /* kept in memory for this visit */ }
+  try { localStorage.setItem(KEY, JSON.stringify(memory)); localStorage.setItem(WATCH, JSON.stringify([{ id, at: Date.now() }, ...watched().filter((w) => w.id !== id)].slice(0, 6))) } catch { /* kept in memory for this visit */ }
 }
+/** Orders started in this browser that are not finished yet, newest first. */
+const WATCH = 'shefae.watch'
+export function watched(): { id: string; at: number }[] {
+  try {
+    const list = localStorage.getItem(WATCH)
+    if (list) return JSON.parse(list)
+    const p = JSON.parse(localStorage.getItem(PENDING) ?? 'null') // an order from before this list existed
+    if (!p) return []
+    localStorage.setItem(WATCH, JSON.stringify([{ id: p.id, at: p.at }]))
+    return [{ id: p.id, at: p.at }]
+  } catch { return [] }
+}
+export function unwatch(id: string) { try { localStorage.setItem(WATCH, JSON.stringify(watched().filter((w) => w.id !== id))) } catch { /* nothing kept */ } }
 /** Orders Shopify's window has just reported as paid. It only changes the waiting text: the server still decides. */
 export const justPaid = new Set<string>()
 /** The order being paid on Shopify's page, so a buyer who comes back to this browser is taken to it. */

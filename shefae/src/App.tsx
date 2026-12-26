@@ -3,6 +3,7 @@ import { LocaleProvider, useT } from './i18n'
 import { JournalProvider } from './services/journal'
 import { useRoute, type Page } from './router'
 import { Header } from './components/Header'
+import { PaidOrder } from './components/PaidOrder'
 import { Footer } from './components/Footer'
 import { Home } from './pages/Home'
 import { ChartPage } from './pages/Chart'
@@ -50,6 +51,7 @@ function Shell() {
     <>
       <button className="skip" onClick={() => main.current?.focus()}>{t.common.skip}</button>
       <Header page={page} />
+      <PaidOrder page={page} />
       <main ref={main} tabIndex={-1} key={page + (page === 'article' || page === 'test' || page === 'checkout' ? param : page === 'order' ? param.split('.')[0] : '')}><View param={param} /></main>
       <Footer />
     </>
