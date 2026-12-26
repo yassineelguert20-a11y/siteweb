@@ -60,3 +60,14 @@ export function moonWeek(from: Date) {
     return { date, ...moonAt(date) }
   })
 }
+
+/**
+ * The sign of the Sun, Mercury or Venus on a birth date, or null when it changed sign around that day.
+ * The window covers every place on Earth, so a sign shown here is always the one in the full result.
+ */
+export function birthSign(planet: 'sun' | 'mercury' | 'venus', date: string): number | null {
+  const at = (t: number) => { const d = new Date(t); return signOf(planet === 'sun' ? SunPosition(d).elon : longitude(planet === 'venus' ? Body.Venus : Body.Mercury, d)) }
+  const start = Date.parse(`${date}T00:00:00Z`) - 14 * 36e5, found = new Set<number>()
+  for (let h = 0; h <= 50; h += 5) found.add(at(start + h * 36e5))
+  return found.size === 1 ? [...found][0] : null
+}
