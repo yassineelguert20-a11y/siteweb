@@ -81,18 +81,11 @@ function Pay({ product, email, onBadEmail }: { product: Product; email: string; 
   )
 }
 
-/** Shopify's own payment page. Shown only while the server says this product can really be paid there. */
+/** Shopify's own payment page. */
 function ShopifyPay({ product, email, onBadEmail }: { product: Product; email: string; onBadEmail: () => void }) {
   const t = useT().checkout
-  const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
-  useEffect(() => {
-    let live = true
-    setOpen(false)
-    callStore<{ ready: string[] }>('shopify-checkout').then((s) => { if (live) setOpen(s.ready.includes(product.id)) }, () => {})
-    return () => { live = false }
-  }, [product.id])
   // Coming back with the browser's Back button must not leave the button busy.
   useEffect(() => { const back = () => setBusy(false); addEventListener('pageshow', back); return () => removeEventListener('pageshow', back) }, [])
   const pay = async () => {
@@ -106,13 +99,26 @@ function ShopifyPay({ product, email, onBadEmail }: { product: Product; email: s
       if (tab) { tab.opener = null; tab.location.href = o.checkout_url; location.hash = `order-${o.order_id}` } else location.assign(o.checkout_url)
     } catch (e) { tab?.close(); setBusy(false); setMessage((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
   }
-  if (!open) return null
   return (
     <div className="pay">
       <button className="btn" disabled={busy} onClick={pay}>{busy ? t.loading : t.shopify}</button>
       <p role="alert" className="error">{message}</p>
     </div>
   )
+}
+
+/** Shopify replaces PayPal for every product it can really charge for; until then PayPal keeps the shop open. */
+function Payment(props: { product: Product; email: string; onBadEmail: () => void }) {
+  const t = useT().checkout, id = props.product.id
+  const [shopify, setShopify] = useState<boolean | null>(null)
+  useEffect(() => {
+    let live = true
+    setShopify(null)
+    callStore<{ ready: string[] }>('shopify-checkout').then((s) => s.ready.includes(id), () => false).then((x) => { if (live) setShopify(x) })
+    return () => { live = false }
+  }, [id])
+  if (shopify === null) return <p role="status" className="loading">{t.loading}</p>
+  return shopify ? <ShopifyPay {...props} /> : <Pay {...props} />
 }
 
 export function Checkout({ param }: PageProps) {
@@ -142,8 +148,7 @@ export function Checkout({ param }: PageProps) {
         <div className="field"><label htmlFor="pay-email">{t.email}</label>
           <input id="pay-email" type="email" dir="ltr" autoComplete="email" maxLength={254} value={email} aria-invalid={bad} aria-describedby="pay-email-hint" onChange={(e) => { setEmail(e.target.value); setBad(false) }} />
           <span id="pay-email-hint" className={bad ? 'error' : 'fine'}>{bad ? t.errors.email : t.emailHint}</span></div>
-        <Pay product={product} email={email} onBadEmail={badEmail} />
-        <ShopifyPay product={product} email={email} onBadEmail={badEmail} />
+        <Payment product={product} email={email} onBadEmail={badEmail} />
         <p className="fine">{t.secure} {status === 'out' && <>{t.guest} <Link to="account">{t.signIn}</Link></>}</p>
       </div>
     </div></section>

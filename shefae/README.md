@@ -35,7 +35,7 @@ the same environment. The site shows "payment not available" until both are set.
 
 Webhook address: `<project URL>/functions/v1/paypal-webhook`, events `Checkout order approved` and all `Payment capture` events.
 
-Shopify, beside PayPal. The button appears by itself, per product, once all of this is true:
+Shopify replaces PayPal. The switch happens by itself, per product, once all of this is true (until then PayPal is shown):
 
 - Secrets `SHOPIFY_STOREFRONT_TOKEN` (public Storefront token) and `SHOPIFY_WEBHOOK_SECRET` are set. Optional: `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_PRODUCT_HANDLE`.
 - The shop has one product with the handle `she-fae`, no shipping, available to the Storefront token's sales channel, with one
