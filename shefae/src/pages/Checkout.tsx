@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
 import { Link } from '../router'
 import type { PageProps } from '../App'
-import { useAuth } from '../services/auth'
+import { instantSignUp, useAuth } from '../services/auth'
+import { AuthForms } from './Account'
 import { readTest, testReady } from '../services/test'
 import type { ShopifyCheckout } from '@shopify/checkout-kit'
 import { isDoor, callStore, clearPaying, errorCode, getPaying, justPaid, loadPayPal, orderKeys, saveOrder, setPaying, useProducts, type OrderView, type PayPalButtons, type Product } from '../services/store'
@@ -172,6 +173,8 @@ function Payment({ product }: { product: Product }) {
 export function Checkout({ param }: PageProps) {
   const all = useT(), t = all.checkout, { products, failed, retry } = useProducts(), { status } = useAuth()
   const product = products?.find((p) => p.id === param)
+  const [accountFirst, setAccountFirst] = useState<boolean | null>(null)
+  useEffect(() => { let live = true; instantSignUp().then((x) => { if (live) setAccountFirst(x) }); return () => { live = false } }, [])
 
   if (!products) return <PageHead tone="rose" title={t.title}><ProductsState failed={failed} retry={retry} /></PageHead>
   if (!product) return <PageHead tone="rose" title={t.title} lead={t.unknown}><Link className="btn" to="shop">{all.shop.visit}</Link></PageHead>
@@ -188,8 +191,9 @@ export function Checkout({ param }: PageProps) {
       </div>
       <div className="birth">
         <div className="total"><span>{t.total}</span><strong><Price amount={product.price} currency={product.currency} /></strong><span className="fine">{all.shop.once}</span></div>
-        <Payment product={product} />
-        <p className="fine">{t.secure} {status === 'out' && <>{t.guest} <Link to="account">{t.signIn}</Link></>}</p>
+        {status === 'loading' || (status === 'out' && accountFirst === null) ? <p role="status" className="loading">{t.loading}</p>
+          : status === 'out' && accountFirst ? <AuthForms buying /> : <Payment product={product} />}
+        <p className="fine">{t.secure} {status === 'out' && accountFirst === false && <>{t.guest} <Link to="account">{t.signIn}</Link></>}</p>
       </div>
     </div></section>
   )

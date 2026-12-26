@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { supabaseEnv } from '../config'
 import { emailLink, returnUrl, supabase } from './supabase'
 
 export interface Account { id: string; email: string }
@@ -37,6 +38,13 @@ export async function signUp(email: string, password: string, name: string): Pro
   if (!error && data.session && name) await supabase!.from('profiles').upsert({ id: data.session.user.id, display_name: name })
   return { error: code(error), confirm: !data.session }
 }
+/**
+ * True when a new account works at once, without a confirmation email (Supabase: Authentication, Sign In / Providers, Email).
+ * Only then may a purchase ask for an account first: waiting for an email would stop buyers from paying.
+ */
+let instant: Promise<boolean> | null = null
+export const instantSignUp = () => (instant ??= fetch(`${supabaseEnv.url}/auth/v1/settings`, { headers: { apikey: supabaseEnv.key } })
+  .then((r) => r.json()).then((s) => s.mailer_autoconfirm === true && s.disable_signup !== true).catch(() => { instant = null; return false }))
 export const sendReset = async (email: string): Outcome =>
   code((await supabase!.auth.resetPasswordForEmail(email, { redirectTo: returnUrl() })).error)
 export const setPassword = async (password: string): Outcome => code((await supabase!.auth.updateUser({ password })).error)

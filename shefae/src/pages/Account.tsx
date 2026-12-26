@@ -33,9 +33,10 @@ function useErrorText() {
   return (code: string) => e[code] ?? e.unknown
 }
 
-function AuthForms() {
+/** Sign-in and sign-up. `buying` is the shorter form shown before a payment. */
+export function AuthForms({ buying }: { buying?: boolean }) {
   const t = useT().account, err = useErrorText()
-  const [mode, setMode] = useState<Mode>('in')
+  const [mode, setMode] = useState<Mode>(buying ? 'up' : 'in')
   const { busy, message, setMessage, run } = useSubmit()
   const first = useRef(true)
   useEffect(() => { if (first.current && emailLink?.error) setMessage({ text: err('otp_expired'), bad: true }); first.current = false }, [])
@@ -50,12 +51,12 @@ function AuthForms() {
     return r.error ? { text: err(r.error), bad: true } : { text: r.confirm ? t.confirmSent : '', bad: false }
   })
   return (
-    <form className="birth" key={mode} noValidate onSubmit={submit}>
-      <h2>{t.modes[mode]}</h2>
-      {mode === 'up' && <Field id="name" label={t.name} type="text" autoComplete="given-name" maxLength={100} />}
+    <form className={buying ? 'birth plainform' : 'birth'} key={mode} noValidate onSubmit={submit}>
+      {buying && mode !== 'reset' ? <div><h2>{mode === 'up' ? t.buyTitle : t.modes.in}</h2><p className="fine">{t.buyLead}</p></div> : <h2>{t.modes[mode]}</h2>}
+      {mode === 'up' && !buying && <Field id="name" label={t.name} type="text" autoComplete="given-name" maxLength={100} />}
       <Field id="email" label={t.email} type="email" autoComplete="email" dir="ltr" required />
       {mode !== 'reset' && <Field id="password" label={t.password} type="password" dir="ltr" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} hint={mode === 'up' ? t.passwordHint : undefined} required />}
-      <div className="row"><button className="btn" disabled={busy}>{busy ? t.busy : t.modes[mode]}</button></div>
+      <div className="row"><button className="btn" disabled={busy}>{busy ? t.busy : buying && mode === 'up' ? t.buyNext : t.modes[mode]}</button></div>
       <Status m={message} />
       <div className="row">
         {(['in', 'up', 'reset'] as const).filter((m) => m !== mode).map((m) => <button key={m} type="button" className="text-btn" onClick={() => go(m)}>{t.go[m]}</button>)}
