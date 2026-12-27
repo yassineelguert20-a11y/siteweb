@@ -32,6 +32,8 @@ export const store = {
     email: 'بريدك الإلكتروني', emailHint: 'نستخدمه للتواصل معك بخصوص هذا الطلب.',
     /** Shown before payment for products.automatic. The AI's part is told in the details form (privacyAuto) and under the finished reading (byAi): keep both. */
     howWritten: 'يراجع المنجّم القراءة قبل إرسالها إليكِ، مع مراعاة تفاصيل طلبكِ وأسئلتكِ.',
+    /** The email is sent by the function reading-email when the owner approves the reading. */
+    delivery: 'تُرسل القراءة إلى بريدك الإلكتروني خلال 48 ساعة، وتبقى محفوظة في حسابك على الموقع للرجوع إليها في أي وقت.',
     secure: 'تُدفع القيمة مرة واحدة، ولا تصلنا بيانات بطاقتك.', guest: 'تشترين الآن كزائرة. هل لديك حساب؟', signIn: 'سجّلي الدخول',
     shopify: 'إكمال الدفع', open: 'بانتظار إكمال الدفع', checking: 'نتحقق من الدفع', again: 'أعيدي محاولة الدفع',
     failed: 'لم تنجح عملية الدفع، ولم يصلنا أي مبلغ. جرّبي بطاقة أخرى أو وسيلة دفع مختلفة.', methods: 'بطاقة بنكية أو Apple Pay أو PayPal، في صفحة دفع آمنة.', opening: 'نفتح صفحة الدفع الآمنة…',
