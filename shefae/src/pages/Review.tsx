@@ -65,6 +65,12 @@ export function Review() {
   const [list, setList] = useState<Item[] | null>(null)
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
+  const [unsent, setUnsent] = useState('')
+  // The reading is already in her account at this point; this sends it to her email too.
+  const email = async (id: string) => {
+    setUnsent(''); setNote(t.emailing)
+    try { const r = await callStore<{ sent: boolean }>('reading-email', { order_id: id }); setNote(r.sent ? t.emailed : t.sent) } catch { setNote(t.emailFailed); setUnsent(id) }
+  }
   const load = useCallback(() => callStore<{ list: Item[] }>('store-order', { action: 'review_list' }).then((r) => { setList(r.list); setError('') }, (e) => setError(errorCode(e))), [])
   useEffect(() => { if (status === 'in') load() }, [status, load])
   // While a draft is being written, look for it.
@@ -78,9 +84,9 @@ export function Review() {
     <>
       <PageHead tone="lavender" title={t.title} lead={t.lead}><button className="btn quiet" onClick={load}>{t.refresh}</button></PageHead>
       <section className="band"><div className="wrap">
-        <p role="status">{note}</p>
+        <p role="status">{note}</p>{unsent && <button className="btn quiet" onClick={() => email(unsent)}>{t.emailAgain}</button>}
         {error ? <p role="alert" className="error">{t.errors[error] ?? t.errors.server}</p> : !list ? <p className="loading">{all.journal.loading}</p> : !list.length && <p className="lead">{t.none}</p>}
-        {list?.map((x) => <Reading key={x.order_id} item={x} reload={load} sent={() => { setNote(t.sent); setList((l) => l!.filter((y) => y.order_id !== x.order_id)); scrollTo(0, 0) }} />)}
+        {list?.map((x) => <Reading key={x.order_id} item={x} reload={load} sent={() => { email(x.order_id); setList((l) => l!.filter((y) => y.order_id !== x.order_id)); scrollTo(0, 0) }} />)}
       </div></section>
     </>
   )
