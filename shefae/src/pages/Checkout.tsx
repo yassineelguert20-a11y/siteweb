@@ -156,32 +156,30 @@ function ShopifyPay({ product, focus }: { product: Product; focus: boolean }) {
     return matchMedia('(pointer: fine)').matches ? `popup,width=${w},height=${h},left=${screenX + (outerWidth - w) / 2},top=${screenY + (outerHeight - h) / 2}` : undefined
   }
   /**
-   * Shows Shopify's page in exactly one window: a new one, or `waiting`, the one that already shows the moon.
-   * The kit opens its window with window.open, and phones may refuse that once the click is over. So the kit is handed the window here.
+   * Shows Shopify's page in the window that already shows the moon.
+   * The kit opens its window with window.open, and phones may refuse that once the click is over. So the kit is handed this window.
    */
-  const show = (p: Prepared, waiting?: Window) => {
+  const show = (p: Prepared, tab: Window) => {
     saveOrder(p.order_id, p.secret); order.current = p.order_id; setPaying(product.id, p.order_id)
     const el = kit.current, open = window.open
-    let tab: Window | null = waiting ?? null
-    const give = (url: string) => { if (waiting) waiting.location.href = url; else tab = open.call(window, url, WINDOW, features()); return tab }
+    const give = (url: string) => { tab.location.href = url; return tab }
     if (!el?.open) give(p.checkout_url)
     else {
       el.src = p.checkout_url
       window.open = ((url: string) => give(url)) as typeof window.open
       try { el.open() } finally { window.open = open }
     }
-    if (!tab || tab === window) { moonHere(true); location.assign(p.checkout_url); return } // no second window here: this page itself goes to Shopify
     opened.current = tab; setStep('open')
     if (!el?.open) location.hash = `order-${p.order_id}`
   }
   const pay = async () => {
     setMessage(''); refused.current = false
-    const made = preparedPage(key)
-    if (made && !inApp()) return show(made)
-    // Not ready yet: the moon waits in the window, which must be opened during the click.
+    // The moon fills the new window during the click, and stays until Shopify's page appears in that same window.
     setStep('loading')
     const tab = inApp() ? null : window.open('', WINDOW, features())
     if (tab && tab !== window) moonIn(tab, t.opening); else moonHere(true)
+    const made = preparedPage(key)
+    if (made && tab && tab !== window) return show(made, tab)
     try {
       const p = await preparePage(key, product, country())
       if (tab && tab !== window) return show(p, tab)
