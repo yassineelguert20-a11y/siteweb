@@ -242,7 +242,7 @@ export function Checkout({ param }: PageProps) {
       <div className="summary">
         <span className={`arch ${product.id}`}><ArchArt id={artFor(product.id)} /></span>
         <div><h1>{product.name}</h1><p>{product.description}</p>
-          {needs && <><h2>{door ? all.tests.includes : t.after}</h2><ul className="ticks">{needs.map((n) => <li key={n}>{n}</li>)}</ul></>}{door && <p className="fine">{all.tests.auto}</p>}</div>
+          {needs && <><h2>{door ? all.tests.includes : t.after}</h2><ul className="ticks">{needs.map((n) => <li key={n}>{n}</li>)}</ul></>}{door && <p className="fine">{all.tests.auto}</p>}{product.automatic && <p className="fine">{t.howWritten}</p>}</div>
       </div>
       <div className="birth">
         <div className="total"><span>{t.total}</span><strong><Price amount={product.price} currency={product.currency} /></strong><span className="fine">{all.shop.once}</span></div>
