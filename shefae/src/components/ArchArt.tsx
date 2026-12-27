@@ -4,9 +4,12 @@ const leaf = (x: number, y: number, r: number, fill: string, s = 1) => (
 )
 const art = {
   chart: <>
-    <g className="a-turn"><circle cx="100" cy="112" r="74" fill="#F8F5EF" /><circle cx="100" cy="112" r="74" fill="none" stroke="#786B64" /><circle cx="100" cy="112" r="52" fill="none" stroke="#786B64" strokeOpacity=".5" />
-    {Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6; return <path key={i} d={`M${100 + 52 * Math.cos(a)} ${112 + 52 * Math.sin(a)}L${100 + 74 * Math.cos(a)} ${112 + 74 * Math.sin(a)}`} stroke="#786B64" strokeOpacity=".5" /> })}
-    <path d="M56 85L144 100L88 162Z" fill="#E8D5D2" stroke="#786B64" strokeOpacity=".6" /><circle cx="56" cy="85" r="6" fill="#786B64" /><circle cx="144" cy="100" r="8" fill="#B8ABCB" /><circle cx="88" cy="162" r="6" fill="#D3B0AB" /></g>
+    <path d="M100 13Q100.800 17.200 105 18Q100.800 18.800 100 23Q99.200 18.800 95 18Q99.200 17.200 100 13Z" fill="#FFFDF6" />
+    <g className="a-turn"><circle cx="100" cy="112" r="70" fill="#F8F5EF" /><circle cx="100" cy="112" r="67" fill="#B8ABCB" />
+    {Array.from({ length: 12 }, (_, i) => <path key={i} transform={`rotate(${i * 30 + 15} 100 112)`} d="M150 112h18" stroke="#F8F5EF" strokeWidth="2" />)}
+    <circle cx="100" cy="112" r="51" fill="#F8F5EF" /><circle cx="100" cy="112" r="48.5" fill="#8E80AE" />
+    <g fill="#F3E1BC"><circle cx="100" cy="112" r="15" />{Array.from({ length: 8 }, (_, i) => <path key={i} transform={`rotate(${i * 45} 100 112)`} d={i % 2 ? 'M97.500 95.800L100 90.500L102.500 95.800Z' : 'M97.500 95.800L100 86.500L102.500 95.800Z'} />)}</g>
+    <circle cx="69.5" cy="73" r="8.5" fill="#D3B0AB" /><circle cx="139" cy="142.5" r="11.5" fill="#8E80AE" /><path transform="translate(139.600 142.500) rotate(-20)" d="M3-8A8.500 8.500 0 1 0 3 8A6.800 6.800 0 1 1 3-8Z" fill="#F8F5EF" /></g>
     <path d="M0 214C60 196 140 200 200 218V240H0Z" fill="#A3B395" />
   </>,
   love: <>
