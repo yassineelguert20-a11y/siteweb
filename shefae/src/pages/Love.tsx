@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useT } from '../i18n'
-import { ArticleList } from '../components/ArticleList'
 import { Glyph } from '../components/Glyph'
 import { PageHead } from '../components/PageHead'
 import { ReadingOffer } from '../components/BuyLink'
@@ -32,8 +31,7 @@ export function Love() {
       </div></section>
       <section className="band"><div className="wrap">
         <ReadingOffer title={l.premium.title} productId="chart">{l.premium.text}</ReadingOffer>
-        <h2 className="gap">{l.related}</h2><ArticleList ids={['attachment', 'patterns']} />
-        <p className="fine">{l.safety}</p>
+        <p className="fine after">{l.safety}</p>
       </div></section>
     </>
   )

@@ -11,8 +11,8 @@ export function Footer() {
     <footer className="foot">
       <div className="wrap foot-grid">
         <div className="foot-about"><Link to="home" className="brand" dir="ltr"><Logo /></Link><p>{t.footer.about}</p></div>
-        {group(t.footer.explore, ['chart', 'love', 'energy', 'awareness'])}
-        {group(t.footer.yours, ['shop', 'readings', 'journal', 'account', 'contact'])}
+        {group(t.footer.explore, ['chart', 'love', 'energy'])}
+        {group(t.footer.yours, ['shop', 'journal', 'account', 'contact'])}
         <div className="foot-note"><p>{t.footer.rights}</p>
           <p dir="ltr">Designed &amp; Developed by <a href="https://wa.me/212720030906" target="_blank" rel="noopener">Lumistore</a></p></div>
       </div>

@@ -10,9 +10,6 @@ import { Home } from './pages/Home'
 import { ChartPage } from './pages/Chart'
 import { Love } from './pages/Love'
 import { Energy } from './pages/Energy'
-import { Awareness } from './pages/Awareness'
-import { ArticlePage } from './pages/Article'
-import { Readings } from './pages/Readings'
 import { Checkout } from './pages/Checkout'
 import { TestPage } from './pages/Test'
 import { OrderPage } from './pages/Order'
@@ -26,8 +23,8 @@ import { JournalPage } from './pages/Journal'
 export type PageProps = { param: string }
 
 const views: Record<Page, ComponentType<PageProps>> = {
-  home: Home, chart: ChartPage, love: Love, energy: Energy, awareness: Awareness,
-  article: ArticlePage, readings: Readings, journal: JournalPage, contact: Contact, shop: Shop, test: TestPage, checkout: Checkout, order: OrderPage, account: AccountPage, review: Review,
+  home: Home, chart: ChartPage, love: Love, energy: Energy,
+  journal: JournalPage, contact: Contact, shop: Shop, test: TestPage, checkout: Checkout, order: OrderPage, account: AccountPage, review: Review,
 }
 
 function Shell() {
@@ -38,11 +35,10 @@ function Shell() {
   const View = views[page]
 
   useEffect(() => {
-    const article = page === 'article' && t.articles.find((a) => a.id === param)
-    const name = article ? article.title : page === 'article' ? t.nav.awareness : page === 'test' ? t.home.discover.title : page === 'checkout' ? t.checkout.title : page === 'order' ? t.order.title : page === 'review' ? t.review.title : t.nav[page]
+    const name = page === 'test' ? t.home.discover.title : page === 'checkout' ? t.checkout.title : page === 'order' ? t.order.title : page === 'review' ? t.review.title : t.nav[page]
     document.title = page === 'home' ? t.brand : `${name} | ${t.brand}`
-    // Links such as #readings-career go straight to that section.
-    const target = param && !['article', 'test', 'checkout', 'order'].includes(page) ? document.getElementById(`${page}-${param}`) : null
+    // Links such as #love-compatibility go straight to that section.
+    const target = param && !['test', 'checkout', 'order'].includes(page) ? document.getElementById(`${page}-${param}`) : null
     if (target) target.scrollIntoView()
     else scrollTo(0, 0)
     if (!first.current) main.current?.focus({ preventScroll: true })
@@ -55,7 +51,7 @@ function Shell() {
       <Header page={page} />
       <SignedIn page={page} />
       <PaidOrder page={page} />
-      <main ref={main} tabIndex={-1} key={page + (page === 'article' || page === 'test' || page === 'checkout' ? param : page === 'order' ? param.split('.')[0] : '')}><View param={param} /></main>
+      <main ref={main} tabIndex={-1} key={page + (page === 'test' || page === 'checkout' ? param : page === 'order' ? param.split('.')[0] : '')}><View param={param} /></main>
       <Footer />
     </>
   )

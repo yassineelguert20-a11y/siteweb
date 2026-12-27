@@ -54,7 +54,7 @@
 .articles strong { grid-column: 1; font: 400 21px/1.6 var(--head) } .articles a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em }
 .articles .topic { grid-column: 1; font-size: 15px; font-weight: 600; color: var(--soft) } .articles .excerpt { grid-column: 1; font-size: 16px; color: var(--soft); max-width: 42em }
 .articles .mins { grid-column: 2; grid-row: 1; font-size: 14.5px; color: var(--soft); white-space: nowrap }
-.band > .wrap > .articles + .fine { margin-top: 28px } .gap { margin: 64px 0 20px }
+.fine.after { margin-top: 28px } .gap { margin: 64px 0 20px }
 .reading-rows li { border-top: 1px solid var(--line) }
 .reading-rows a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4px clamp(24px, 6vw, 88px); align-items: baseline; padding: 22px 0; text-decoration: none; transition: padding .35s }
 .reading-rows a:hover { padding-inline-start: 14px }
