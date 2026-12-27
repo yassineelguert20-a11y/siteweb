@@ -8,7 +8,7 @@ import { matching, shopifySet, storefront, variants } from '../_shared/shopify.t
 
 /** Countries the shop sells to that can be chosen in advance on Shopify's page. */
 const countries = ['SA', 'AE', 'MA']
-const site = (env('SITE_URL') || 'https://shefae.vercel.app').replace(/\/$/, '')
+const site = (env('SITE_URL') || 'https://www.shefaes.com').replace(/\/$/, '')
 
 serve(async (req) => {
   if (req.method === 'GET') {
