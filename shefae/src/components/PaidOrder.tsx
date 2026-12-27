@@ -27,7 +27,7 @@ export function PaidOrder({ page }: { page: string }) {
       if (live) setOrder(found)
     }
     look()
-    const every = setInterval(() => { if (watched().some((w) => Date.now() - w.at < SOON)) look() }, 12_000)
+    const every = setInterval(() => { if (page !== 'checkout' && page !== 'order' && watched().some((w) => Date.now() - w.at < SOON)) look() }, 12_000)
     document.addEventListener('visibilitychange', look); addEventListener('pageshow', look)
     return () => { live = false; clearInterval(every); document.removeEventListener('visibilitychange', look); removeEventListener('pageshow', look) }
   }, [page])

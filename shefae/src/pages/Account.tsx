@@ -41,6 +41,7 @@ export function AuthForms({ buying }: { buying?: boolean }) {
   const { busy, message, setMessage, run } = useSubmit()
   const first = useRef(true)
   useEffect(() => { if (first.current && emailLink?.error) setMessage({ text: err('otp_expired'), bad: true }); first.current = false }, [])
+  const typed = useRef('')
   const go = (m: Mode) => { setMode(m); setMessage({ text: '', bad: false }) }
   const submit = run(async (d) => {
     const email = String(d.get('email')).trim(), password = String(d.get('password') ?? '')
@@ -49,13 +50,19 @@ export function AuthForms({ buying }: { buying?: boolean }) {
     if (mode === 'in') { const c = await signIn(email, password); return { text: c && err(c), bad: !!c } }
     if (password.length < 8) return { text: t.errors.weak_password, bad: true }
     const r = await signUp(email, password, String(d.get('name') ?? '').trim())
+    if (r.error === 'user_already_exists' || r.error === 'email_exists') {
+      const c = await signIn(email, password)
+      if (!c) return { text: '', bad: false }
+      setMode('in')
+      return { text: c === 'invalid_credentials' ? t.exists : err(c), bad: true }
+    }
     return r.error ? { text: err(r.error), bad: true } : { text: r.confirm ? t.confirmSent : '', bad: false }
   })
   return (
     <form className={buying ? 'birth plainform' : 'birth'} key={mode} noValidate onSubmit={submit}>
       {buying && mode !== 'reset' ? <div><h2>{mode === 'up' ? t.buyTitle : t.modes.in}</h2><p className="fine">{t.buyLead}</p></div> : <h2>{t.modes[mode]}</h2>}
       {mode === 'up' && !buying && <Field id="name" label={t.name} type="text" autoComplete="given-name" maxLength={100} />}
-      <Field id="email" label={t.email} type="email" autoComplete="email" dir="ltr" required />
+      <Field id="email" label={t.email} type="email" autoComplete="email" dir="ltr" defaultValue={typed.current} onChange={(e) => { typed.current = e.target.value }} required />
       {mode !== 'reset' && <Field id="password" label={t.password} type="password" dir="ltr" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} hint={mode === 'up' ? t.passwordHint : undefined} required />}
       <div className="row"><button className="btn" disabled={busy}>{busy ? t.busy : buying && mode === 'up' ? t.buyNext : t.modes[mode]}</button></div>
       <Status m={message} />

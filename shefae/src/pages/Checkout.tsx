@@ -6,7 +6,7 @@ import { instantSignUp, useAuth } from '../services/auth'
 import { AuthForms } from './Account'
 import { readTest, testReady } from '../services/test'
 import type { ShopifyCheckout } from '@shopify/checkout-kit'
-import { isDoor, callStore, clearPaying, errorCode, getPaying, justPaid, loadPayPal, orderKeys, saveOrder, setPaying, useProducts, type OrderView, type PayPalButtons, type Product } from '../services/store'
+import { isDoor, callStore, clearPaying, errorCode, getPaying, justPaid, loadPayPal, orderKeys, preparedPage, preparePage, saveOrder, setPaying, useProducts, type OrderView, type PayPalButtons, type Prepared, type Product } from '../services/store'
 import { useStoredState } from '../services/storage'
 import { ArchArt, artFor } from '../components/ArchArt'
 import { ProductsState } from '../components/BuyLink'
@@ -86,7 +86,7 @@ function Pay({ product, email, onBadEmail }: { product: Product; email: string; 
 const country = () => ({ 'Asia/Riyadh': 'SA', 'Asia/Dubai': 'AE', 'Africa/Casablanca': 'MA' })[Intl.DateTimeFormat().resolvedOptions().timeZone as string]
 const WINDOW = 'shefae-pay'
 /** Browsers inside apps (Instagram, TikTok…) cannot open a second window: there the page itself goes to Shopify. */
-const inApp = () => /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Pinterest\/|Line\/|; wv\)/i.test(navigator.userAgent)
+const inApp = () => /Instagram|GSA\/|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Pinterest\/|Line\/|; wv\)/i.test(navigator.userAgent)
 
 /** The turning moon of the opening screen (index.html), shown again while the payment page is being prepared. */
 const moonHere = (on: boolean) => document.documentElement.classList.toggle('opening', on)
@@ -104,7 +104,8 @@ body{margin:0;background:#DDD6E8}#splash p{margin:0;font:400 17px/1.8 'IBM Plex 
 
 /** Shopify's payment page in a small window over the site (a tab on phones). It closes by itself after the payment. */
 function ShopifyPay({ product, focus }: { product: Product; focus: boolean }) {
-  const t = useT().checkout
+  const t = useT().checkout, { account } = useAuth()
+  const key = `${product.id}|${product.price}|${account?.id ?? ''}`
   const [step, setStep] = useState<'idle' | 'loading' | 'open' | 'checking'>('idle')
   const [message, setMessage] = useState('')
   const button = useRef<HTMLButtonElement>(null)
@@ -116,17 +117,21 @@ function ShopifyPay({ product, focus }: { product: Product; focus: boolean }) {
   const opened = useRef<Window | null>(null)
   // Loaded in advance, so nothing has to be fetched between the click and the window.
   useEffect(() => { import('@shopify/checkout-kit/shopify-checkout').catch(() => {}) }, [])
+  useEffect(() => { preparePage(key, product, country()).catch(() => { /* asked again on the click, which shows the error */ }) }, [key])
   // Coming back with the browser's Back button must not leave the button busy.
-  useEffect(() => { const back = () => { moonHere(false); setStep('idle') }; addEventListener('pageshow', back); return () => removeEventListener('pageshow', back) }, [])
+  useEffect(() => { const back = () => { moonHere(false); kit.current?.close?.(); setStep('idle') }; addEventListener('pageshow', back); return () => removeEventListener('pageshow', back) }, [])
 
   useEffect(() => {
     const el = kit.current!, stop = new AbortController(), { signal } = stop
     const done = (id: string) => { if (signal.aborted) return; stop.abort(); clearPaying(id); el.close?.(); location.hash = `order-${id}` }
     // Only the server's answer counts as paid; Shopify's window only tells us when to look.
+    let looking = false
     const look = async () => {
       const id = order.current
-      if (!id) return
+      if (!id || looking) return
+      looking = true
       try { const { order: o } = await callStore<OrderView>('store-order', { action: 'view', ...orderKeys(id) }); if (o.status === 'paid' || o.status === 'pending') done(id) } catch { /* next time */ }
+      looking = false
     }
     // She may have paid and come back with the Back button, or reopened this page.
     order.current = getPaying(product.id); look()
@@ -146,17 +151,41 @@ function ShopifyPay({ product, focus }: { product: Product; focus: boolean }) {
     return () => { stop.abort(); clearInterval(every); clearInterval(shut); el.close?.() }
   }, [product.id])
 
+  const features = () => {
+    const w = Math.min(560, screen.availWidth), h = Math.min(820, screen.availHeight * 0.92)
+    return matchMedia('(pointer: fine)').matches ? `popup,width=${w},height=${h},left=${screenX + (outerWidth - w) / 2},top=${screenY + (outerHeight - h) / 2}` : undefined
+  }
+  /**
+   * Shows Shopify's page in exactly one window: a new one, or `waiting`, the one that already shows the moon.
+   * The kit opens its window with window.open, and phones may refuse that once the click is over. So the kit is handed the window here.
+   */
+  const show = (p: Prepared, waiting?: Window) => {
+    saveOrder(p.order_id, p.secret); order.current = p.order_id; setPaying(product.id, p.order_id)
+    const el = kit.current, open = window.open
+    let tab: Window | null = waiting ?? null
+    const give = (url: string) => { if (waiting) waiting.location.href = url; else tab = open.call(window, url, WINDOW, features()); return tab }
+    if (!el?.open) give(p.checkout_url)
+    else {
+      el.src = p.checkout_url
+      window.open = ((url: string) => give(url)) as typeof window.open
+      try { el.open() } finally { window.open = open }
+    }
+    if (!tab || tab === window) { moonHere(true); location.assign(p.checkout_url); return } // no second window here: this page itself goes to Shopify
+    opened.current = tab; setStep('open')
+    if (!el?.open) location.hash = `order-${p.order_id}`
+  }
   const pay = async () => {
-    setStep('loading'); setMessage(''); refused.current = false
-    // Opened during the click, so browsers allow it. Where they do not (some in-app browsers), this page itself goes to Shopify.
-    const w = Math.min(560, screen.availWidth), h = Math.min(820, screen.availHeight * 0.92), wide = matchMedia('(pointer: fine)').matches
-    const tab = inApp() ? null : window.open('', WINDOW, wide ? `popup,width=${w},height=${h},left=${screenX + (outerWidth - w) / 2},top=${screenY + (outerHeight - h) / 2}` : undefined)
+    setMessage(''); refused.current = false
+    const made = preparedPage(key)
+    if (made && !inApp()) return show(made)
+    // Not ready yet: the moon waits in the window, which must be opened during the click.
+    setStep('loading')
+    const tab = inApp() ? null : window.open('', WINDOW, features())
     if (tab && tab !== window) moonIn(tab, t.opening); else moonHere(true)
     try {
-      const o = await callStore<{ order_id: string; secret: string; checkout_url: string }>('shopify-checkout', { product_id: product.id, seen_price: product.price, country: country() })
-      saveOrder(o.order_id, o.secret); order.current = o.order_id; setPaying(product.id, o.order_id)
-      if (!tab || tab === window) return location.assign(o.checkout_url)
-      if (kit.current?.open) { kit.current.src = o.checkout_url; kit.current.open(); opened.current = tab; setStep('open') } else { tab.location.href = o.checkout_url; location.hash = `order-${o.order_id}` }
+      const p = await preparePage(key, product, country())
+      if (tab && tab !== window) return show(p, tab)
+      saveOrder(p.order_id, p.secret); order.current = p.order_id; setPaying(product.id, p.order_id); location.assign(p.checkout_url)
     } catch (e) { if (tab !== window) tab?.close(); moonHere(false); setStep('idle'); setMessage((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
   }
   return (

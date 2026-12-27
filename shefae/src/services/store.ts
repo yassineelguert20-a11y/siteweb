@@ -85,7 +85,30 @@ export function getPaying(product: string): string {
 export function unfinished(): string {
   try { const p = JSON.parse(localStorage.getItem(PENDING) ?? '{}'); return typeof p.product === 'string' && Date.now() - p.at < 2 * 3600_000 ? p.product : '' } catch { return '' }
 }
-export function clearPaying(id: string) { try { if (JSON.parse(localStorage.getItem(PENDING) ?? '{}').id === id) localStorage.removeItem(PENDING) } catch { /* nothing kept */ } }
+export function clearPaying(id: string) { usedPage(id); try { if (JSON.parse(localStorage.getItem(PENDING) ?? '{}').id === id) localStorage.removeItem(PENDING) } catch { /* nothing kept */ } }
+
+// ── Shopify's payment page, made ready while she reads the checkout page, so that her click opens it at once ──
+export interface Prepared { order_id: string; secret: string; checkout_url: string }
+const READY = 'shefae.ready', FRESH = 30 * 60_000
+type Kept = Prepared & { key: string; at: number }
+let making: { key: string; page: Promise<Prepared> } | null = null
+/** The page already made for this product, price and account, or null. Answers at once: a window may only be opened during the click itself. */
+export function preparedPage(key: string): Prepared | null {
+  try { const p = JSON.parse(sessionStorage.getItem(READY) ?? 'null') as Kept | null; return p?.key === key && Date.now() - p.at < FRESH ? p : null } catch { return null }
+}
+export function preparePage(key: string, product: Product, country?: string): Promise<Prepared> {
+  const kept = preparedPage(key)
+  if (kept) return Promise.resolve(kept)
+  if (making?.key === key) return making.page
+  const page = callStore<Prepared>('shopify-checkout', { product_id: product.id, seen_price: product.price, country }).then((p) => {
+    try { sessionStorage.setItem(READY, JSON.stringify({ ...p, key, at: Date.now() })) } catch { /* made again next time */ }
+    return p
+  }).finally(() => { if (making?.page === page) making = null })
+  making = { key, page }
+  return page
+}
+/** A page that has been paid must not be opened again. */
+export function usedPage(id: string) { try { if (JSON.parse(sessionStorage.getItem(READY) ?? 'null')?.order_id === id) sessionStorage.removeItem(READY) } catch { /* nothing kept */ } }
 export const orderKeys = (id: string) => ({ order_id: id, secret: savedOrders()[id] ?? memory[id] })
 export const orderLink = (id: string) => { const s = orderKeys(id).secret; return s ? `${location.origin}${location.pathname}#order-${id}.${s}` : '' }
 
