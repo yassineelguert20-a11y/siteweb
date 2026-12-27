@@ -2,13 +2,13 @@ import { useMemo } from 'react'
 import { useFormat, useT } from '../i18n'
 import { Link } from '../router'
 import { skyAt } from '../services/sky'
-import { ArticleList } from '../components/ArticleList'
 import { Doors } from '../components/Doors'
 import { Garden } from '../components/Garden'
 import { HeroSky } from '../components/HeroSky'
 import { DayScore } from '../components/DayReading'
 import { energyOf } from '../services/energy'
 import { DailyPanels } from '../components/DailyPanels'
+import { MoonWeek } from '../components/MoonWeek'
 import { Services } from '../components/Services'
 
 export function Home() {
@@ -16,7 +16,6 @@ export function Home() {
   const now = useMemo(() => new Date(), [])
   const sky = useMemo(() => skyAt(now), [now])
   const day = useMemo(() => energyOf(now), [now])
-  const lead = t.articles[0]
   return (
     <>
       <section className="hero">
@@ -49,16 +48,7 @@ export function Home() {
 
       <Services />
 
-      <section className="band rose">
-        <div className="wrap split">
-          <div className="feature">
-            <h2>{h.awareness.title}</h2><p>{h.awareness.lead}</p>
-            <blockquote><p>{lead.lead}</p><Link to={`article-${lead.id}`}>{lead.title}</Link></blockquote>
-            <Link className="more" to="awareness">{h.awareness.all}</Link>
-          </div>
-          <ArticleList ids={t.articles.slice(1).map((a) => a.id)} />
-        </div>
-      </section>
+      <MoonWeek now={now} sky={sky} tone="rose" />
 
       <section className="band lavender">
         <div className="wrap invite">

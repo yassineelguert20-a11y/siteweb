@@ -49,9 +49,6 @@
 @media (max-width: 600px) { .door, .door:nth-child(-n+2) { grid-column: span 3 } .door:first-child { grid-column: 1 / -1 } }
 
 /* Articles and readings */
-.feature > p { color: var(--soft); margin-top: 8px }
-.feature blockquote { margin: 32px 0 20px; padding: 28px; background: var(--ivory); border-radius: 4px 48px 4px 48px }
-.feature blockquote p { font: 300 clamp(20px, 2vw, 24px)/1.8 var(--head) } .feature blockquote a { display: inline-block; margin-top: 14px; font-weight: 600 }
 .articles li { border-top: 1px solid var(--line) } .articles li:last-child { border-bottom: 1px solid var(--line) }
 .articles a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; padding: 20px 0; text-decoration: none }
 .articles strong { grid-column: 1; font: 400 21px/1.6 var(--head) } .articles a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em }
