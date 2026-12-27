@@ -30,6 +30,7 @@ serve(async (req) => {
   const variant = matching(list, product)
   if (!variant) throw new Refusal('payments_off', 503)
 
+  // An order in an account needs no link on Shopify's page. Only a guest gets one, as her way back.
   // The email is Shopify's job: a guest gives it there once, and the webhook copies it to the order.
   const email = user?.email?.toLowerCase(), country = countries.find((c) => c === body.country)
   const id = crypto.randomUUID(), secret = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('')
@@ -40,7 +41,7 @@ serve(async (req) => {
     }).select('*').single()) as Order)(),
     storefront('mutation($input: CartInput!) @inContext(language: AR) { cartCreate(input: $input) { cart { checkoutUrl } userErrors { message } } }', {
       input: {
-        lines: [{ merchandiseId: variant.id, quantity: 1, attributes: [{ key: 'رابط طلبك في SHE FAE', value: `${site}/#order-${id}.${secret}` }] }],
+        lines: [{ merchandiseId: variant.id, quantity: 1, ...(user ? {} : { attributes: [{ key: 'رابط طلبك في SHE FAE', value: `${site}/#order-${id}.${secret}` }] }) }],
         attributes: [{ key: 'shefae_order', value: id }], buyerIdentity: { ...(email ? { email } : {}), ...(country ? { countryCode: country } : {}) },
       },
     }),
