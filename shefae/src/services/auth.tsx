@@ -30,12 +30,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 type Outcome = Promise<string>
 const code = (e: { code?: string; name?: string } | null) => (e ? e.code || (e.name === 'AuthRetryableFetchError' ? 'network' : 'unknown') : '')
 
-export const signIn = async (email: string, password: string): Outcome =>
-  code((await supabase!.auth.signInWithPassword({ email, password })).error)
+/** Sent on the window when she has just signed in herself, not when an old session is restored. */
+export const SIGNED_IN = 'shefae:signed-in'
+const announce = () => dispatchEvent(new Event(SIGNED_IN))
+
+export async function signIn(email: string, password: string): Outcome {
+  const c = code((await supabase!.auth.signInWithPassword({ email, password })).error)
+  if (!c) announce()
+  return c
+}
 
 export async function signUp(email: string, password: string, name: string): Promise<{ error: string; confirm: boolean }> {
   const { data, error } = await supabase!.auth.signUp({ email, password, options: { emailRedirectTo: returnUrl() } })
   if (!error && data.session && name) await supabase!.from('profiles').upsert({ id: data.session.user.id, display_name: name })
+  if (!error && data.session) announce()
   return { error: code(error), confirm: !data.session }
 }
 /**

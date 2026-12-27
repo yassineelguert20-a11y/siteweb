@@ -70,6 +70,7 @@ export function OrderPage({ param }: PageProps) {
     <>
       <section className={`page-head ${paid ? 'sage' : 'rose'}`}><div className="wrap order-head">
         <div>
+          {paid && <svg className="paid-mark" viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><circle cx="24" cy="24" r="22" /><path d="m14.5 25 6.5 6.5L34 18" /></svg>}
           <h1>{confirming ? t.confirming : t.head[order.status]}</h1>
           <p className="lead">{door && paid ? (reading?.status === 'awaiting_details' ? all.tests.order.need : all.tests.order.paidLead) : paid && reading?.status === 'awaiting_details' ? t.nextDetails : confirming ? t.confirmingText : texts[order.status]}</p>
           {order.mode === 'sandbox' && <p className="notice test-mode">{t.sandbox}</p>}

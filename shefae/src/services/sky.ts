@@ -16,10 +16,10 @@ export function phaseIndex(elongation: number) {
   return Math.floor(elongation / 90) * 2 + 1
 }
 
-const longitude = (body: Body, date: Date) =>
+export const longitude = (body: Body, date: Date) =>
   SphereFromVector(RotateVector(Rotation_EQJ_ECT(date), GeoVector(body, date, true))).lon
 
-const isRetrograde = (body: Body, date: Date) => {
+export const isRetrograde = (body: Body, date: Date) => {
   const d = longitude(body, new Date(+date + 864e5)) - longitude(body, date)
   return ((d + 540) % 360) - 180 < 0
 }

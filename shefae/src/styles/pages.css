@@ -192,3 +192,25 @@ shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 .test-price { display: inline-block; padding: 4px 16px; border-radius: 99px; background: var(--ivory); font-size: 15.5px }
 .taste { display: grid; gap: 14px } .taste-open { padding: 20px 22px; background: var(--lavender); border-radius: 4px 32px 4px 32px } .taste-open > span { color: var(--soft); font-size: 14.5px } .taste-open strong { display: block; margin: 2px 0 6px; font: 400 24px/1.5 var(--head) } .taste h3 { font-size: 17px; font-weight: 500 }
 .taste ul { display: grid; gap: 14px } .taste li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-items: center } .taste li svg { fill: none; stroke: var(--brown); stroke-width: 1.5 } .taste li i { grid-column: 2; height: 8px; border-radius: 99px; background: linear-gradient(to left, var(--rose), var(--lavender)); opacity: .8 }
+
+/* The energy of the day: verdict, rating, strengths, challenges, advice */
+.day { display: grid; gap: clamp(32px, 4vw, 48px); margin-bottom: clamp(44px, 6vw, 72px) }
+.day h3, .day-score h3 { font: 600 15px/1.8 var(--body); color: var(--soft) }
+.day-score { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 20px clamp(28px, 5vw, 72px); align-items: start } .day-score strong { display: block; font: 400 clamp(27px, 3vw, 38px)/1.5 var(--head) }
+.day-score p { font: 300 clamp(18px, 1.7vw, 21px)/1.85 var(--head); max-width: 30em; padding-top: 4px } .today .day-score { margin-bottom: clamp(36px, 5vw, 56px) }
+.leaves { display: flex; gap: 6px; margin-top: 6px } .leaves i { width: 18px; height: 12px; border: 1px solid #869878; border-radius: 100% 0 } .leaves i.on { background: #869878 }
+.day-score.mixed .leaves i { border-color: #9A8BB3 } .day-score.mixed .leaves i.on { background: #9A8BB3 } .day-score.hard .leaves i { border-color: #A9807A } .day-score.hard .leaves i.on { background: #A9807A }
+.day-about { display: grid; gap: 12px } .day-about p { font-size: 18px; line-height: 2; max-width: 44em }
+.day-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, 5vw, 72px) } .day-two ul { margin-top: 8px } .day-two li { margin: 10px 0 } .ticks.care li::before { background: #A9807A }
+.day-tip { padding: clamp(24px, 4vw, 44px); background: var(--ivory); border-radius: 4px 64px 4px 64px } .day-tip > p { font-size: 18px; line-height: 2; max-width: 44em; margin-top: 8px }
+.day-mine { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 20px clamp(24px, 4vw, 48px); margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line) } .day-mine strong { font: 500 19px/1.7 var(--head) }
+@media (max-width: 860px) { .day-score { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px } .day-score p { grid-column: 1 / -1 } .leaves { gap: 3px } .leaves i { width: 13px; height: 9px } .day-two, .day-mine { grid-template-columns: minmax(0, 1fr) } }
+
+/* Signed in */
+.signed-in > div { position: fixed; z-index: 19; inset-inline: 0; top: 84px; margin-inline: auto; width: fit-content; max-width: calc(100vw - 32px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 24px; background: var(--ivory); border: 1px solid var(--brown); border-radius: 4px 28px 4px 28px; box-shadow: 0 10px 30px rgb(69 59 54 / .16); animation: arrive .4s }
+.signed-in p { font: 500 17px/1.7 var(--head) } .signed-in svg, .paid-mark { fill: none; stroke: #5F7552; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round } .signed-in .btn { min-height: 44px; padding: 4px 20px }
+.paid-mark { margin-bottom: 14px }
+
+/* Working state of the payment button */
+.pay .btn[aria-busy=true]::before { content: ''; flex: none; width: 18px; height: 18px; margin-inline-end: 12px; border: 2px solid currentColor; border-inline-start-color: transparent; border-radius: 50%; animation: turn .9s linear infinite }
+@keyframes turn { to { transform: rotate(1turn) } }

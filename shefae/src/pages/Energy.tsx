@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useFormat, useT } from '../i18n'
 import { moonWeek, skyAt } from '../services/sky'
 import { useJournal } from '../services/journal'
+import { DayReading } from '../components/DayReading'
 import { DailyPanels } from '../components/DailyPanels'
 import { JournalComposer } from '../components/JournalComposer'
 import { MoonIcon } from '../components/Moon'
@@ -16,7 +17,7 @@ export function Energy() {
   return (
     <>
       <PageHead tone="sage" title={e.title} lead={f.day(now)}><MoonIcon elongation={sky.moon.elongation} className="big" /></PageHead>
-      <section className="band sage flush"><div className="wrap"><DailyPanels sky={sky} /><p className="fine">{e.source}</p></div></section>
+      <section className="band sage flush"><div className="wrap"><DayReading now={now} /><DailyPanels sky={sky} /><p className="fine">{e.source}</p></div></section>
       <section className="band">
         <div className="wrap">
           <div className="sec-head"><h2>{e.week}</h2><p>{e.weekNote}</p></div>

@@ -6,6 +6,8 @@ import { ArticleList } from '../components/ArticleList'
 import { Doors } from '../components/Doors'
 import { Garden } from '../components/Garden'
 import { HeroSky } from '../components/HeroSky'
+import { DayScore } from '../components/DayReading'
+import { energyOf } from '../services/energy'
 import { DailyPanels } from '../components/DailyPanels'
 import { Services } from '../components/Services'
 
@@ -13,6 +15,7 @@ export function Home() {
   const t = useT(), h = t.home, f = useFormat()
   const now = useMemo(() => new Date(), [])
   const sky = useMemo(() => skyAt(now), [now])
+  const day = useMemo(() => energyOf(now), [now])
   const lead = t.articles[0]
   return (
     <>
@@ -31,6 +34,7 @@ export function Home() {
       <section className="band sage today">
         <div className="wrap">
           <div className="sec-head"><h2>{h.energy.title}</h2><p>{f.day(now)}</p></div>
+          <DayScore day={day} />
           <DailyPanels sky={sky} />
           <Link className="more" to="energy">{h.energy.more}</Link>
         </div>

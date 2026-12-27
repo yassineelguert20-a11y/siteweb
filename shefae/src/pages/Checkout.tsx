@@ -89,17 +89,21 @@ const WINDOW = 'shefae-pay'
 const inApp = () => /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Pinterest\/|Line\/|; wv\)/i.test(navigator.userAgent)
 
 /** Shopify's payment page in a small window over the site (a tab on phones). It closes by itself after the payment. */
-function ShopifyPay({ product }: { product: Product }) {
+function ShopifyPay({ product, focus }: { product: Product; focus: boolean }) {
   const t = useT().checkout
-  const [busy, setBusy] = useState(false)
+  const [step, setStep] = useState<'idle' | 'loading' | 'open' | 'checking'>('idle')
   const [message, setMessage] = useState('')
+  const button = useRef<HTMLButtonElement>(null)
+  const refused = useRef(false)
+  // She has just signed in: the form is gone, so take her to the payment button.
+  useEffect(() => { if (focus) button.current?.focus() }, [])
   const kit = useRef<ShopifyCheckout>(null)
   const order = useRef('')
   const opened = useRef<Window | null>(null)
   // Loaded in advance, so nothing has to be fetched between the click and the window.
   useEffect(() => { import('@shopify/checkout-kit/shopify-checkout').catch(() => {}) }, [])
   // Coming back with the browser's Back button must not leave the button busy.
-  useEffect(() => { const back = () => setBusy(false); addEventListener('pageshow', back); return () => removeEventListener('pageshow', back) }, [])
+  useEffect(() => { const back = () => setStep('idle'); addEventListener('pageshow', back); return () => removeEventListener('pageshow', back) }, [])
 
   useEffect(() => {
     const el = kit.current!, stop = new AbortController(), { signal } = stop
@@ -116,12 +120,20 @@ function ShopifyPay({ product }: { product: Product }) {
     const every = setInterval(look, 4000)
     const shut = setInterval(() => { if (opened.current?.closed) { opened.current = null; el.close?.() } }, 700)
     el.addEventListener('complete', () => { const id = order.current; justPaid.add(id); setTimeout(() => done(id), 1500) }, { signal })
-    el.addEventListener('close', () => { setBusy(false); if (!justPaid.has(order.current)) { setMessage(t.closed); look() } }, { signal })
+    el.addEventListener('error', () => { refused.current = true }, { signal })
+    // The window is gone: ask the server a few times before saying that the payment did not go through.
+    el.addEventListener('close', async () => {
+      if (justPaid.has(order.current)) return
+      setStep('checking')
+      for (let i = 0; i < 3 && !signal.aborted; i++) { if (i) await new Promise((r) => setTimeout(r, 1800)); await look() }
+      if (signal.aborted) return
+      setStep('idle'); setMessage(refused.current ? t.failed : t.closed)
+    }, { signal })
     return () => { stop.abort(); clearInterval(every); clearInterval(shut); el.close?.() }
   }, [product.id])
 
   const pay = async () => {
-    setBusy(true); setMessage('')
+    setStep('loading'); setMessage(''); refused.current = false
     // Opened during the click, so browsers allow it. Where they do not (some in-app browsers), this page itself goes to Shopify.
     const w = Math.min(560, screen.availWidth), h = Math.min(820, screen.availHeight * 0.92), wide = matchMedia('(pointer: fine)').matches
     const tab = inApp() ? null : window.open('', WINDOW, wide ? `popup,width=${w},height=${h},left=${screenX + (outerWidth - w) / 2},top=${screenY + (outerHeight - h) / 2}` : undefined)
@@ -130,12 +142,12 @@ function ShopifyPay({ product }: { product: Product }) {
       const o = await callStore<{ order_id: string; secret: string; checkout_url: string }>('shopify-checkout', { product_id: product.id, seen_price: product.price, country: country() })
       saveOrder(o.order_id, o.secret); order.current = o.order_id; setPaying(product.id, o.order_id)
       if (!tab || tab === window) return location.assign(o.checkout_url)
-      if (kit.current?.open) { kit.current.src = o.checkout_url; kit.current.open(); opened.current = tab } else { tab.location.href = o.checkout_url; location.hash = `order-${o.order_id}` }
-    } catch (e) { if (tab !== window) tab?.close(); setBusy(false); setMessage((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
+      if (kit.current?.open) { kit.current.src = o.checkout_url; kit.current.open(); opened.current = tab; setStep('open') } else { tab.location.href = o.checkout_url; location.hash = `order-${o.order_id}` }
+    } catch (e) { if (tab !== window) tab?.close(); setStep('idle'); setMessage((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
   }
   return (
     <div className="pay">
-      <button className="btn" disabled={busy} onClick={pay}>{busy ? t.loading : t.shopify}</button>
+      <button ref={button} className="btn" disabled={step !== 'idle'} aria-busy={step !== 'idle'} onClick={pay}>{step === 'idle' ? (message ? t.again : t.shopify) : t[step]}</button>
       <p className="fine">{t.methods}</p>
       <p role="alert" className="error">{message}</p>
       <shopify-checkout ref={kit} target={WINDOW} telemetry="false" log-level="none">
@@ -146,7 +158,7 @@ function ShopifyPay({ product }: { product: Product }) {
 }
 
 /** Shopify replaces PayPal for every product it can really charge for; until then PayPal keeps the shop open. */
-function Payment({ product }: { product: Product }) {
+function Payment({ product, focus }: { product: Product; focus: boolean }) {
   const t = useT().checkout, { account } = useAuth()
   const [shopify, setShopify] = useState<boolean | null>(null)
   const [email, setEmail] = useStoredState('shefae.checkout.email', '', 'session')
@@ -159,7 +171,7 @@ function Payment({ product }: { product: Product }) {
     return () => { live = false }
   }, [product.id])
   if (shopify === null) return <p role="status" className="loading">{t.loading}</p>
-  if (shopify) return <ShopifyPay product={product} />
+  if (shopify) return <ShopifyPay product={product} focus={focus} />
   return (
     <>
       <div className="field"><label htmlFor="pay-email">{t.email}</label>
@@ -173,6 +185,8 @@ function Payment({ product }: { product: Product }) {
 export function Checkout({ param }: PageProps) {
   const all = useT(), t = all.checkout, { products, failed, retry } = useProducts(), { status } = useAuth()
   const product = products?.find((p) => p.id === param)
+  const signed = useRef(false)
+  if (status === 'out') signed.current = true // she arrived signed out, so a later payment form follows a sign-in
   const [accountFirst, setAccountFirst] = useState<boolean | null>(null)
   useEffect(() => { let live = true; instantSignUp().then((x) => { if (live) setAccountFirst(x) }); return () => { live = false } }, [])
 
@@ -192,7 +206,7 @@ export function Checkout({ param }: PageProps) {
       <div className="birth">
         <div className="total"><span>{t.total}</span><strong><Price amount={product.price} currency={product.currency} /></strong><span className="fine">{all.shop.once}</span></div>
         {status === 'loading' || (status === 'out' && accountFirst === null) ? <p role="status" className="loading">{t.loading}</p>
-          : status === 'out' && accountFirst ? <AuthForms buying /> : <Payment product={product} />}
+          : status === 'out' && accountFirst ? <AuthForms buying /> : <Payment product={product} focus={signed.current && status === 'in'} />}
         <p className="fine">{t.secure} {status === 'out' && accountFirst === false && <>{t.guest} <Link to="account">{t.signIn}</Link></>}</p>
       </div>
     </div></section>

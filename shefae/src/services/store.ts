@@ -43,7 +43,7 @@ export async function callStore<T>(fn: 'paypal-create-order' | 'paypal-capture-o
   const session = (await supabase!.auth.getSession()).data.session
   if (session) headers.Authorization = `Bearer ${session.access_token}`
   let res: Response
-  try { res = await fetch(`${supabaseEnv.url}/functions/v1/${fn}`, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) }) } catch { throw new StoreError('network') }
+  try { res = await fetch(`${supabaseEnv.url}/functions/v1/${fn}`, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body), signal: fn === 'shopify-checkout' ? AbortSignal.timeout?.(30_000) : undefined }) } catch { throw new StoreError('network') }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new StoreError(typeof data.error === 'string' ? data.error : 'server')
   return data as T
@@ -80,6 +80,10 @@ const PENDING = 'shefae.paying'
 export function setPaying(product: string, id: string) { try { localStorage.setItem(PENDING, JSON.stringify({ product, id, at: Date.now() })) } catch { /* only a convenience */ } }
 export function getPaying(product: string): string {
   try { const p = JSON.parse(localStorage.getItem(PENDING) ?? '{}'); return p.product === product && Date.now() - p.at < 2 * 3600_000 ? p.id : '' } catch { return '' }
+}
+/** The product of a payment started in the last two hours and not finished. */
+export function unfinished(): string {
+  try { const p = JSON.parse(localStorage.getItem(PENDING) ?? '{}'); return typeof p.product === 'string' && Date.now() - p.at < 2 * 3600_000 ? p.product : '' } catch { return '' }
 }
 export function clearPaying(id: string) { try { if (JSON.parse(localStorage.getItem(PENDING) ?? '{}').id === id) localStorage.removeItem(PENDING) } catch { /* nothing kept */ } }
 export const orderKeys = (id: string) => ({ order_id: id, secret: savedOrders()[id] ?? memory[id] })
