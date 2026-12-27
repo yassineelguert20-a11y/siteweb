@@ -60,16 +60,6 @@ export function Home() {
         </div>
       </section>
 
-      <section className="band">
-        <div className="wrap">
-          <div className="sec-head"><h2>{h.readings.title}</h2><p>{h.readings.lead}</p></div>
-          <ul className="reading-rows">
-            {t.readings.map((r) => <li key={r.id}><Link to={`readings-${r.id}`}><strong>{r.title}</strong><span>{r.summary}</span></Link></li>)}
-          </ul>
-          <Link className="more" to="readings">{h.readings.all}</Link>
-        </div>
-      </section>
-
       <section className="band lavender">
         <div className="wrap invite">
           <h2>{h.space.title}</h2>
