@@ -1,6 +1,6 @@
 import { useT } from '../i18n'
 import { Link } from '../router'
-import { Mark } from './Header'
+import { Logo } from './Logo'
 
 export function Footer() {
   const t = useT()
@@ -10,7 +10,7 @@ export function Footer() {
   return (
     <footer className="foot">
       <div className="wrap foot-grid">
-        <div className="foot-about"><Link to="home" className="brand" dir="ltr"><Mark />{t.brand}</Link><p>{t.footer.about}</p></div>
+        <div className="foot-about"><Link to="home" className="brand" dir="ltr"><Logo /></Link><p>{t.footer.about}</p></div>
         {group(t.footer.explore, ['chart', 'love', 'energy', 'awareness'])}
         {group(t.footer.yours, ['shop', 'readings', 'journal', 'account', 'contact'])}
         <div className="foot-note"><p>{t.footer.rights}</p>

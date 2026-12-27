@@ -7,7 +7,7 @@
 .top { position: sticky; top: 0; z-index: 20; background: var(--lavender); border-bottom: 1px solid var(--line) }
 .top-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; padding-inline: var(--gutter); max-width: calc(1200px + 2 * var(--gutter)); margin: auto }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 400 20px/1 var(--head); letter-spacing: .12em; text-decoration: none; white-space: nowrap }
-.mark { width: 30px; height: 30px; color: var(--brown) }
+.logo { height: 17px; width: auto; aspect-ratio: 710 / 104 } .foot .logo { height: 19px }
 .top nav { display: flex; gap: clamp(14px, 1.7vw, 26px) }
 .top nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15.5px; white-space: nowrap; text-decoration: none; border-bottom: 2px solid transparent; transition: border-color .2s }
 .top nav a:hover { border-color: var(--line) }
@@ -44,7 +44,7 @@ div.gate-state { display: grid; gap: 12px; justify-items: start }
 
 .foot { background: var(--brown-deep); color: var(--ivory); padding: 64px var(--gutter) 40px }
 .foot-grid { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 40px }
-.foot .mark { color: var(--rose) } .foot-about p { margin-top: 10px; max-width: 24em }
+.foot-about p { margin-top: 10px; max-width: 24em }
 .foot h2 { font-size: 16px; font-weight: 500; color: var(--sage) }
 .foot li a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none } .foot li a:hover { text-decoration: underline }
 .foot-note { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid rgb(248 245 239 / .25); font-size: 14.5px; display: grid; gap: 4px } .foot-note p { text-align: right } .foot-note a { display: inline-block; padding: 6px 0; font-weight: 600 }

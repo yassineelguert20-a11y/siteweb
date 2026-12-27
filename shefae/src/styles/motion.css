@@ -53,11 +53,9 @@ details[open] > p { animation: settle .4s var(--ease) }
 input:not([type=checkbox]), select, textarea { transition: border-color .3s, box-shadow .4s }
 input:not([type=checkbox]):focus, select:focus, textarea:focus { box-shadow: 0 0 0 5px rgb(221 214 232 / .6) }
 .tabs button { transition: border-color .35s, color .35s }
-.mark { transition: rotate .9s var(--ease) }
 @media (hover: hover) {
   .btn:not(:disabled):hover { scale: 1.025; box-shadow: 0 8px 22px -12px rgb(94 82 76 / .65) }
   .more:hover, .jump a:hover { text-underline-offset: .55em }
-  .brand:hover .mark { rotate: -14deg }
   .product .arch svg { transition-duration: 1.1s } .product:hover .arch svg { transform: scale(1.05) }
   .services h3, .articles strong { transition: translate .5s var(--ease) } .services li:hover h3, .articles a:hover strong { translate: -8px 0 }
 }

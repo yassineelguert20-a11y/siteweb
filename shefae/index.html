@@ -6,6 +6,8 @@
 <meta name="claude:search" content="Arabic right-to-left website for SHE FAE, a feminine astrology and self-discovery platform. Visitors see today's real moon phase, fill in a birth chart form, read articles on emotions and relationships, keep a private journal and buy one-time personal readings with PayPal, follow their orders in an account, or send a message with the contact form. Soft ivory, sage, rose and lavender with a drawn garden and moon.">
 <meta name="description" content="مساحة هادئة لفهم خريطتك الفلكية، واكتشاف أنماط علاقاتك، والعودة إلى ذاتك.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="theme-color" content="#DDD6E8">
 <style>
 /* Opening screen: the SHE FAE moon. Shown once per visit, never for people who prefer reduced motion, and again while a payment page opens (Checkout.tsx). */
@@ -18,7 +20,7 @@
 #splash .star { fill: #FFFDF6; transform-origin: 50px 50px; animation: splash-turn 3.2s linear infinite }
 #splash .moon { fill: currentColor; animation: splash-in .9s ease-out both }
 #splash .leaf { fill: currentColor; opacity: .55; transform-origin: 50px 58px; animation: splash-leaf .9s .25s cubic-bezier(.2, .7, .2, 1) backwards }
-#splash span { font: 400 20px/1 'Alexandria Variable', 'IBM Plex Sans Arabic', Tahoma, sans-serif; letter-spacing: .32em; margin-right: -.32em; animation: splash-in .9s .3s ease-out both }
+#splash .word { width: 122px; height: auto; aspect-ratio: 710 / 104; animation: splash-in .9s .3s ease-out both }
 @keyframes splash-turn { to { transform: rotate(360deg) } }
 @keyframes splash-in { from { opacity: 0 } }
 @keyframes splash-leaf { from { opacity: 0; transform: scale(.4) } }
@@ -27,7 +29,7 @@
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="orbit" cx="50" cy="50" r="46" /><path class="star" d="M50 -2Q51 3 56 4Q51 5 50 10Q49 5 44 4Q49 3 50 -2Z" /><g transform="translate(24 26) scale(1.55)"><path class="moon" d="M20 4a12.5 12.5 0 1 0 0 24A14 14 0 0 1 20 4z" /></g><g class="leaf"><path transform="translate(24 26) scale(1.55)" d="M18 17c1-5 4-8 10-9-1 6-4 9-10 9zM18 18c4-1 7 0 9 4-4 1-7 0-9-4z" /></g></svg><span dir="ltr">SHE FAE</span></div>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="orbit" cx="50" cy="50" r="46" /><path class="star" d="M50 -2Q51 3 56 4Q51 5 50 10Q49 5 44 4Q49 3 50 -2Z" /><g transform="translate(24 26) scale(1.55)"><path class="moon" d="M20 4a12.5 12.5 0 1 0 0 24A14 14 0 0 1 20 4z" /></g><g class="leaf"><path transform="translate(24 26) scale(1.55)" d="M18 17c1-5 4-8 10-9-1 6-4 9-10 9zM18 18c4-1 7 0 9 4-4 1-7 0-9-4z" /></g></svg><svg class="word" viewBox="-2 -2 710 104"><path fill="currentColor" d="M67.5 18.2Q62.9 15.3 58 13.4Q53.1 11.6 48.4 10.8Q43.8 9.9 39.7 9.9Q30.3 9.9 24.6 13.7Q19 17.4 19 24Q19 29.7 22 33.3Q25 36.8 30 39.1Q35 41.3 41 43.1Q47 44.9 53 46.9Q58.9 49 63.9 52.2Q69 55.4 71.9 60.5Q74.9 65.5 74.9 73.4Q74.9 81.7 70.3 87.9Q65.7 94 57.5 97.4Q49.3 100.8 38.5 100.8Q31.2 100.8 24.2 98.8Q17.1 96.9 11 93.4Q4.8 90 0 85.5L5.4 75.7Q10.1 80.2 15.7 83.4Q21.3 86.6 27.2 88.3Q33.2 90 38.7 90Q49.4 90 55.6 85.7Q61.7 81.4 61.7 73.9Q61.7 68.1 58.7 64.5Q55.7 60.9 50.7 58.6Q45.7 56.3 39.7 54.6Q33.8 52.9 27.7 50.8Q21.7 48.7 16.8 45.6Q11.8 42.5 8.7 37.6Q5.7 32.6 5.7 24.8Q5.7 17 10.1 11.2Q14.4 5.4 22.3 2.2Q30.1 -1 40.5 -1Q49.3 -1 57.8 1.6Q66.2 4.1 72.6 8.2ZM117.9 0.1H129.8V45.4H189.4V0.1H201.4V100H189.4V55.6H129.8V100H117.9ZM244.4 0.1H312.7V10.4H256.3V44.2H306.6V54.5H256.3V89.6H314.5V100H244.4ZM407.5 0.1H471.5L471.4 10.4H419.4V46.5H466V56.8H419.4V100H407.5ZM497.5 100L544.9 0L558 0L605.5 100L592.3 100L551.5 13.9L510.6 100ZM551.5 60Q554 74.5 568.5 77Q554 79.5 551.5 94Q548.9 79.5 534.5 77Q548.9 74.5 551.5 60ZM635.5 0.1H703.7V10.4H647.4V44.2H697.7V54.5H647.4V89.6H705.6V100H635.5Z" /></svg></div>
 <script>
 (function () {
   var root = document.documentElement, seen
