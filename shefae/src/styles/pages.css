@@ -214,3 +214,10 @@ shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 /* Working state of the payment button */
 .pay .btn[aria-busy=true]::before { content: ''; flex: none; width: 18px; height: 18px; margin-inline-end: 12px; border: 2px solid currentColor; border-inline-start-color: transparent; border-radius: 50%; animation: turn .9s linear infinite }
 @keyframes turn { to { transform: rotate(1turn) } }
+
+/* The owner's review page */
+.band.review-link { padding-block: 28px } .review-link .row { justify-content: space-between } .review-link h2 { font-size: 22px }
+.review { padding: 36px 0 48px; border-top: 1px solid var(--line) } .review h2 { font-size: 26px } .review header .by-human { margin-inline-end: 8px }
+.review-body { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px clamp(28px, 5vw, 64px); margin-top: 24px } .review h3 { font: 600 16px/1.8 var(--body) } .review dl > div { padding: 12px 0; border-bottom: 1px solid var(--line) } .review dt { font-size: 14.5px; color: var(--soft) } .review dd { white-space: pre-wrap; overflow-wrap: anywhere; text-align: start } .review dl { direction: rtl } .review dd[dir=auto] { text-align: right }
+.review textarea { font-size: 17px; line-height: 2; padding: 18px 20px }
+@media (max-width: 860px) { .review-body { grid-template-columns: minmax(0, 1fr) } }

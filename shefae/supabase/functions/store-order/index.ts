@@ -4,6 +4,7 @@
  */
 import { authorizedOrder, db, json, markUnpaid, must, type Order, paypalReady, readJson, Refusal, serve, settle } from '../_shared/store.ts'
 import { isAutomatic, write } from '../_shared/auto.ts'
+import { review } from '../_shared/review.ts'
 import { isTest, QUESTIONS, validZone, writeResult } from '../_shared/results.ts'
 
 const BUCKET = 'store'
@@ -40,6 +41,7 @@ const later = (work: Promise<unknown>) => {
 
 serve(async (req) => {
   const body = await readJson(req)
+  if (typeof body.action === 'string' && body.action.startsWith('review_')) return review(req, body, later)
   const { order, user, bySecret } = await authorizedOrder(req, body)
 
   switch (body.action) {

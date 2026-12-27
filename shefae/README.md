@@ -47,13 +47,15 @@ webhook copies it to the order.
 
 If a price differs, that product is not offered through Shopify. Change it in both places.
 
-Automatic readings (`supabase/functions/_shared/auto.ts`): `chart`, `partner`, `energy` and `dreams` can be written by Claude right after
-the customer sends her details. A product does this only when `products.automatic` is true and the secret `ANTHROPIC_API_KEY`
-is set; its card then says so. After three failed tries the reading waits for a person as `pending`. Optional: `READING_MODEL`.
+Readings: `chart`, `partner`, `energy` and `dreams` can be drafted by Claude (`supabase/functions/_shared/auto.ts`) right after the
+customer sends her details. A product does this only when `products.automatic` is true and the secret `ANTHROPIC_API_KEY` is set;
+its card then says so. Optional: `READING_MODEL`. A draft is kept in the private table `reading_drafts`; the customer cannot see it.
 
-Daily work, in Supabase, Table Editor, `reading_requests`: read the customer's details, set `status` to `in_progress`, write
-`reply` (or upload a file to the private bucket `store` and put its path in `reply_file`), then set `status` to `completed`.
-Orders with `mode` = `sandbox` are tests.
+Daily work: sign in on the site and open `#review` (also linked from the account page). Read the details and the draft, change
+anything, then approve. Only that sends the reading. If the AI fails three times, or the product is not automatic, the same page is
+used to write the reading by hand. Who may open it: one row per account in the table `reviewers` (`user_id` from
+Authentication, Users). Orders with `mode` = `sandbox` are tests. A reply file still goes into the bucket `store`, with its path in
+`reading_requests.reply_file`.
 
 To sell a file: upload it to the bucket `store`, add a row to `products` with `kind` = `download`, and a row to
 `product_files` with that product and the file path.

@@ -1,32 +1,20 @@
 /**
- * Automatic readings for chart, partner, energy and dreams: written by Claude from the customer's own details.
+ * Readings for chart, partner, energy and dreams: Claude writes a draft from the customer's own details,
+ * and the owner approves it (review.ts) before she can see it.
  * Planet positions are computed here, never guessed by the model. Used only for products with `automatic` = true.
  */
 import { Body, EclipticGeoMoon, GeoVector, RotateVector, Rotation_EQJ_ECT, SiderealTime, SphereFromVector, SunPosition } from 'npm:astronomy-engine@2.1.19'
 import { astrology } from '../../../src/i18n/ar/astrology.ts'
-import { db, env, must, type Order } from './core.ts'
+import { db, must, type Order } from './core.ts'
+import { autoReady, claude } from './claude.ts'
 import { instant, validZone } from './results.ts'
 
 const AUTOMATIC = ['chart', 'partner', 'energy', 'dreams']
-const autoReady = () => !!env('ANTHROPIC_API_KEY')
 /** Whether this order gets an automatic reading. Orders made before the switch were promised a person and keep one. */
 export async function isAutomatic(o: Order): Promise<boolean> {
   if (!AUTOMATIC.includes(o.product_id) || !autoReady()) return false
   const p = must(await db.from('products').select('automatic, automatic_since').eq('id', o.product_id).single())
   return !!p?.automatic && (!p.automatic_since || Date.parse(o.created_at) >= Date.parse(p.automatic_since))
-}
-const base = env('ANTHROPIC_TEST_BASE') || 'https://api.anthropic.com'
-
-async function claude(system: string, user: string, max: number): Promise<string> {
-  const res = await fetch(`${base}/v1/messages`, {
-    method: 'POST', signal: AbortSignal.timeout(110_000),
-    headers: { 'Content-Type': 'application/json', 'x-api-key': env('ANTHROPIC_API_KEY'), 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: env('READING_MODEL') || 'claude-sonnet-5-6', max_tokens: max, system, messages: [{ role: 'user', content: user }] }),
-  })
-  const d = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(`claude ${res.status} ${d.error?.type ?? ''}`)
-  if (d.stop_reason !== 'end_turn') throw new Error(`claude stopped: ${d.stop_reason}`)
-  return (d.content ?? []).filter((c: { type: string }) => c.type === 'text').map((c: { text: string }) => c.text).join('').trim()
 }
 
 // ── The sky ──
@@ -103,7 +91,7 @@ async function compose(r: any): Promise<string> {
   if (!text.startsWith('## ') || text.length < 1200) throw new Error('claude: unusable text')
   return text
 }
-/** Writes the reading if it is waiting for one. Safe to call at any time; errors leave it for the next try or for a person. */
+/** Writes a draft of the reading if it is waiting for one. Safe to call at any time; errors leave it for the next try or for a person. */
 export async function write(order: string): Promise<void> {
   if (!autoReady()) return
   const r = (must(await db.rpc('take_reading', { p_order: order })) as { product_id: string; auto_tries: number }[] | null)?.[0]
@@ -114,7 +102,9 @@ export async function write(order: string): Promise<void> {
   }
   try {
     const reply = await compose(r)
-    must(await db.from('reading_requests').update({ reply, status: 'completed' }).eq('order_id', order).eq('status', 'in_progress'))
+    // Kept out of reading_requests, which the customer can read: only the owner's approval puts it there.
+    must(await db.from('reading_drafts').upsert({ order_id: order, body: reply, updated_at: new Date().toISOString() }))
+    must(await db.from('reading_requests').update({ status: 'pending' }).eq('order_id', order).eq('status', 'in_progress'))
   } catch (e) {
     console.error('reading:', (e as Error).message)
     must(await db.from('reading_requests').update({ status: 'pending', automatic: r.auto_tries < 3 }).eq('order_id', order).eq('status', 'in_progress'))

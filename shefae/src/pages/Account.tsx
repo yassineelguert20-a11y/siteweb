@@ -6,6 +6,7 @@ import { sendReset, setPassword, signIn, signOut, signUp, useAuth } from '../ser
 import { emailLink } from '../services/supabase'
 import { loadProfile, saveProfile } from '../services/profile'
 import { OrderList } from '../components/OrderList'
+import { ReviewLink } from './Review'
 import { PageHead } from '../components/PageHead'
 
 type Mode = 'in' | 'up' | 'reset'
@@ -119,6 +120,7 @@ export function AccountPage() {
   return (
     <>
       <section className="page-head lavender"><div className="wrap"><div><h1>{a.title}</h1><p className="lead"><bdi dir="ltr">{account.email}</bdi></p></div><button className="btn quiet" onClick={signOut}>{a.signOut}</button></div></section>
+      <ReviewLink />
       <section className="band"><div className="wrap"><h2>{t.order.listTitle}</h2><OrderList /></div></section>
       <section className="band sage"><div className="wrap split">
         <div><h2>{t.journal.title}</h2><p>{t.journal.privacyCloud}</p><p><Link className="more" to="journal">{t.journal.open}</Link></p>

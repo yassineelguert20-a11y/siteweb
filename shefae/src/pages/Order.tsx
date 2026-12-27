@@ -40,11 +40,11 @@ export function OrderPage({ param }: PageProps) {
 
   useEffect(() => { if (view?.order.status === 'paid') clearPaying(id) }, [view, id])
 
-  // An automatic reading takes a few minutes: this page shows it as soon as it is ready.
+  // A reading is written, then approved by the owner: this page shows it as soon as it has been sent.
   const writing = !!view?.reading?.automatic && (view.reading.status === 'pending' || view.reading.status === 'in_progress')
   useEffect(() => {
     if (!writing) return
-    const every = setInterval(() => { if (!document.hidden) callStore<OrderView>('store-order', { action: 'view', ...orderKeys(id) }).then(setView, () => {}) }, 6000)
+    const every = setInterval(() => { if (!document.hidden) callStore<OrderView>('store-order', { action: 'view', ...orderKeys(id) }).then(setView, () => {}) }, 30_000)
     return () => clearInterval(every)
   }, [writing, id])
 
@@ -97,7 +97,7 @@ export function OrderPage({ param }: PageProps) {
         <div>
           {reading.status === 'awaiting_details' ? <ReadingForm orderId={id} productId={order.product_id} automatic={reading.automatic} done={load} />
             : reading.status === 'completed' ? <div className="reply"><h2>{t.reply}</h2>{reading.reply && (reading.reply.startsWith('## ') ? <TestText text={reading.reply} /> : <p>{reading.reply}</p>)}{reading.automatic && <p className="fine">{t.byAi}</p>}{reading.has_file && <button className="btn" disabled={busy} onClick={() => download('reply')}>{t.download}</button>}</div>
-              : writing ? <div role="status"><h2>{t.writing}</h2><p className="loading">{t.writingText}</p></div>
+              : writing ? <div role="status"><h2>{t.writing}</h2><p>{t.writingText}</p></div>
               : <div><h2>{t.received}</h2><p>{t.receivedText(f.date(new Date(reading.submitted_at!)))}</p></div>}
         </div>
       </div></section>}

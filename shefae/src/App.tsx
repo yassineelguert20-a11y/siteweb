@@ -17,6 +17,7 @@ import { Checkout } from './pages/Checkout'
 import { TestPage } from './pages/Test'
 import { OrderPage } from './pages/Order'
 import { AccountPage } from './pages/Account'
+import { Review } from './pages/Review'
 import { Shop } from './pages/Shop'
 import { AuthProvider } from './services/auth'
 import { Contact } from './pages/Contact'
@@ -26,7 +27,7 @@ export type PageProps = { param: string }
 
 const views: Record<Page, ComponentType<PageProps>> = {
   home: Home, chart: ChartPage, love: Love, energy: Energy, awareness: Awareness,
-  article: ArticlePage, readings: Readings, journal: JournalPage, contact: Contact, shop: Shop, test: TestPage, checkout: Checkout, order: OrderPage, account: AccountPage,
+  article: ArticlePage, readings: Readings, journal: JournalPage, contact: Contact, shop: Shop, test: TestPage, checkout: Checkout, order: OrderPage, account: AccountPage, review: Review,
 }
 
 function Shell() {
@@ -38,7 +39,7 @@ function Shell() {
 
   useEffect(() => {
     const article = page === 'article' && t.articles.find((a) => a.id === param)
-    const name = article ? article.title : page === 'article' ? t.nav.awareness : page === 'test' ? t.home.discover.title : page === 'checkout' ? t.checkout.title : page === 'order' ? t.order.title : t.nav[page]
+    const name = article ? article.title : page === 'article' ? t.nav.awareness : page === 'test' ? t.home.discover.title : page === 'checkout' ? t.checkout.title : page === 'order' ? t.order.title : page === 'review' ? t.review.title : t.nav[page]
     document.title = page === 'home' ? t.brand : `${name} | ${t.brand}`
     // Links such as #readings-career go straight to that section.
     const target = param && !['article', 'test', 'checkout', 'order'].includes(page) ? document.getElementById(`${page}-${param}`) : null
