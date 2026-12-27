@@ -88,6 +88,20 @@ const WINDOW = 'shefae-pay'
 /** Browsers inside apps (Instagram, TikTok…) cannot open a second window: there the page itself goes to Shopify. */
 const inApp = () => /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Pinterest\/|Line\/|; wv\)/i.test(navigator.userAgent)
 
+/** The turning moon of the opening screen (index.html), shown again while the payment page is being prepared. */
+const moonHere = (on: boolean) => document.documentElement.classList.toggle('opening', on)
+function moonIn(tab: Window, text: string) {
+  try {
+    const d = tab.document, css = [...document.querySelectorAll('style')].map((x) => x.textContent).find((x) => x?.includes('#splash')) ?? ''
+    d.documentElement.className = 'opening'
+    d.head.innerHTML = `<title>SHE FAE</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>${css}
+body{margin:0;background:#DDD6E8}#splash p{margin:0;font:400 17px/1.8 'IBM Plex Sans Arabic',Tahoma,sans-serif;color:#5E524C}@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}</style>`
+    d.body.innerHTML = document.getElementById('splash')?.outerHTML ?? ''
+    const p = d.createElement('p'); p.dir = 'rtl'; p.setAttribute('role', 'status'); p.textContent = text
+    const box = d.getElementById('splash') ?? d.body; box.removeAttribute('aria-hidden'); box.append(p)
+  } catch { /* only a waiting screen */ }
+}
+
 /** Shopify's payment page in a small window over the site (a tab on phones). It closes by itself after the payment. */
 function ShopifyPay({ product, focus }: { product: Product; focus: boolean }) {
   const t = useT().checkout
@@ -103,7 +117,7 @@ function ShopifyPay({ product, focus }: { product: Product; focus: boolean }) {
   // Loaded in advance, so nothing has to be fetched between the click and the window.
   useEffect(() => { import('@shopify/checkout-kit/shopify-checkout').catch(() => {}) }, [])
   // Coming back with the browser's Back button must not leave the button busy.
-  useEffect(() => { const back = () => setStep('idle'); addEventListener('pageshow', back); return () => removeEventListener('pageshow', back) }, [])
+  useEffect(() => { const back = () => { moonHere(false); setStep('idle') }; addEventListener('pageshow', back); return () => removeEventListener('pageshow', back) }, [])
 
   useEffect(() => {
     const el = kit.current!, stop = new AbortController(), { signal } = stop
@@ -137,13 +151,13 @@ function ShopifyPay({ product, focus }: { product: Product; focus: boolean }) {
     // Opened during the click, so browsers allow it. Where they do not (some in-app browsers), this page itself goes to Shopify.
     const w = Math.min(560, screen.availWidth), h = Math.min(820, screen.availHeight * 0.92), wide = matchMedia('(pointer: fine)').matches
     const tab = inApp() ? null : window.open('', WINDOW, wide ? `popup,width=${w},height=${h},left=${screenX + (outerWidth - w) / 2},top=${screenY + (outerHeight - h) / 2}` : undefined)
-    try { if (tab && tab !== window) { tab.document.title = 'SHE FAE'; tab.document.body.innerHTML = `<p dir="rtl" style="font:18px/1.8 sans-serif;text-align:center;margin-top:40vh;color:#5e524c">${t.opening}</p>` } } catch { /* only a waiting text */ }
+    if (tab && tab !== window) moonIn(tab, t.opening); else moonHere(true)
     try {
       const o = await callStore<{ order_id: string; secret: string; checkout_url: string }>('shopify-checkout', { product_id: product.id, seen_price: product.price, country: country() })
       saveOrder(o.order_id, o.secret); order.current = o.order_id; setPaying(product.id, o.order_id)
       if (!tab || tab === window) return location.assign(o.checkout_url)
       if (kit.current?.open) { kit.current.src = o.checkout_url; kit.current.open(); opened.current = tab; setStep('open') } else { tab.location.href = o.checkout_url; location.hash = `order-${o.order_id}` }
-    } catch (e) { if (tab !== window) tab?.close(); setStep('idle'); setMessage((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
+    } catch (e) { if (tab !== window) tab?.close(); moonHere(false); setStep('idle'); setMessage((t.errors as Record<string, string>)[errorCode(e)] ?? t.errors.server) }
   }
   return (
     <div className="pay">

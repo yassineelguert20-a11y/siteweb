@@ -8,10 +8,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#DDD6E8">
 <style>
-/* Opening screen: the SHE FAE moon. Shown once per visit, never for people who prefer reduced motion. */
+/* Opening screen: the SHE FAE moon. Shown once per visit, never for people who prefer reduced motion, and again while a payment page opens (Checkout.tsx). */
 #splash { display: none }
 .opening #splash { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 22px; background: linear-gradient(#DDD6E8, #E8D5D2 70%, #F1E9E2); color: #786B64; pointer-events: none; transition: opacity .7s ease }
 .opening.opened #splash { opacity: 0 }
+@media (prefers-reduced-motion: reduce) { #splash * { animation: none !important } }
 #splash svg { width: 132px; height: 132px; overflow: visible }
 #splash .orbit { fill: none; stroke: #786B64; stroke-opacity: .28 }
 #splash .star { fill: #FFFDF6; transform-origin: 50px 50px; animation: splash-turn 3.2s linear infinite }
