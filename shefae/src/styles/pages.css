@@ -44,9 +44,9 @@
 .door:nth-child(even) .arch { height: clamp(200px, 21vw, 262px) }
 @media (max-width: 960px) {
   .doors { grid-template-columns: repeat(6, minmax(0, 1fr)) } .door { grid-column: span 2 } .door:nth-child(-n+2) { grid-column: span 3 }
-  .door .arch, .door:nth-child(even) .arch { height: 250px } .door .door-text { min-height: 0 } .doors { align-items: start }
+  .door .arch, .door:nth-child(even) .arch { height: auto; aspect-ratio: 200 / 240 } .door .door-text { min-height: 0 } .doors { align-items: start }
 }
-@media (max-width: 600px) { .door, .door:nth-child(-n+2) { grid-column: span 3 } .door:first-child { grid-column: 1 / -1 } .door .arch, .door:nth-child(even) .arch { height: 200px } .door:first-child .arch { height: auto; aspect-ratio: 1 / 1.02 } }
+@media (max-width: 600px) { .door, .door:nth-child(-n+2) { grid-column: span 3 } .door:first-child { grid-column: 1 / -1 } }
 
 /* Articles and readings */
 .feature > p { color: var(--soft); margin-top: 8px }
