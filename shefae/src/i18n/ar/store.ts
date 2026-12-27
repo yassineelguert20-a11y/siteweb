@@ -30,8 +30,8 @@ export const store = {
   checkout: {
     title: 'إتمام الشراء', unknown: 'هذا المنتج غير متاح.', total: 'المجموع', after: 'ما سنطلبه منك بعد الدفع',
     email: 'بريدك الإلكتروني', emailHint: 'نستخدمه للتواصل معك بخصوص هذا الطلب.',
-    /** Shown before payment for every product with products.automatic: buyers must know how the reading is written. */
-    howWritten: 'تُعدّ القراءة بمساعدة الذكاء الاصطناعي، ويراجعها المنجّم قبل إرسالها إليكِ، مع مراعاة تفاصيل طلبكِ وأسئلتكِ.',
+    /** Shown before payment for products.automatic. The AI's part is told in the details form (privacyAuto) and under the finished reading (byAi): keep both. */
+    howWritten: 'يراجع المنجّم القراءة قبل إرسالها إليكِ، مع مراعاة تفاصيل طلبكِ وأسئلتكِ.',
     secure: 'تُدفع القيمة مرة واحدة، ولا تصلنا بيانات بطاقتك.', guest: 'تشترين الآن كزائرة. هل لديك حساب؟', signIn: 'سجّلي الدخول',
     shopify: 'إكمال الدفع', open: 'بانتظار إكمال الدفع', checking: 'نتحقق من الدفع', again: 'أعيدي محاولة الدفع',
     failed: 'لم تنجح عملية الدفع، ولم يصلنا أي مبلغ. جرّبي بطاقة أخرى أو وسيلة دفع مختلفة.', methods: 'بطاقة بنكية أو Apple Pay أو PayPal، في صفحة دفع آمنة.', opening: 'نفتح صفحة الدفع الآمنة…',
