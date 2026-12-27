@@ -164,6 +164,7 @@ input[type=file] { padding: 12px 16px } input[type=file]::file-selector-button {
 
 /* Services prepared by a person */
 .by-human { display: inline-block; margin-top: 8px; padding: 3px 14px; border-radius: 99px; background: var(--lavender); color: var(--ink); font-size: 14px; line-height: 1.7 }
+.services .by-human { background: var(--ivory) }
 
 /* One-time services */
 .services li { display: grid; grid-template-columns: minmax(0, 1fr) 15em auto; gap: 14px clamp(24px, 4vw, 56px); align-items: center; padding: 24px 0; border-top: 1px solid rgb(120 107 100 / .45) }

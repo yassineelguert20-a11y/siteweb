@@ -4,11 +4,11 @@ import { moonWeek, type skyAt } from '../services/sky'
 import { MoonIcon } from './Moon'
 
 /** The moon over the next seven days, and its next two turning points. Used at home and on the energy page. */
-export function MoonWeek({ now, sky, tone = '' }: { now: Date; sky: ReturnType<typeof skyAt>; tone?: string }) {
+export function MoonWeek({ now, sky }: { now: Date; sky: ReturnType<typeof skyAt> }) {
   const t = useT(), e = t.energy, f = useFormat()
   const week = useMemo(() => moonWeek(now), [now])
   return (
-    <section className={`band ${tone}`}>
+    <section className="band">
       <div className="wrap">
         <div className="sec-head"><h2>{e.week}</h2><p>{e.weekNote}</p></div>
         <ol className="week">{week.map((d, i) => (

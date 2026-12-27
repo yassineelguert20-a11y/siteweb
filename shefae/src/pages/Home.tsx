@@ -48,7 +48,7 @@ export function Home() {
 
       <Services />
 
-      <MoonWeek now={now} sky={sky} tone="rose" />
+      <MoonWeek now={now} sky={sky} />
 
       <section className="band lavender">
         <div className="wrap invite">
