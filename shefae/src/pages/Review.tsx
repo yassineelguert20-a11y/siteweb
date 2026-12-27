@@ -12,11 +12,11 @@ interface Item {
 
 /** On the account page, for the owner only: how many readings wait for approval. */
 export function ReviewLink() {
-  const t = useT().review
+  const all = useT(), t = all.review
   const [count, setCount] = useState<number | null>(null)
   useEffect(() => { callStore<{ reviewer: boolean; count: number }>('store-order', { action: 'review_count' }).then((r) => { if (r.reviewer) setCount(r.count) }, () => {}) }, [])
   if (count === null) return null
-  return <section className="band rose review-link"><div className="wrap row"><h2>{t.waiting(count)}</h2><Link className="btn" to="review">{t.open}</Link></div></section>
+  return <section className="band rose review-link"><div className="wrap row"><h2>{t.waiting(count)}</h2><Link className="btn" to="admin">{all.admin.open}</Link></div></section>
 }
 
 function Reading({ item, sent, reload }: { item: Item; sent: () => void; reload: () => void }) {
@@ -60,7 +60,8 @@ function Reading({ item, sent, reload }: { item: Item; sent: () => void; reload:
   )
 }
 
-export function Review() {
+/** The readings waiting for approval. Also shown inside the owner's page. */
+export function ReviewList() {
   const all = useT(), t = all.review, { status } = useAuth()
   const [list, setList] = useState<Item[] | null>(null)
   const [error, setError] = useState('')
@@ -77,17 +78,20 @@ export function Review() {
   const writing = !!list?.some((x) => x.automatic && !x.draft)
   useEffect(() => { if (!writing) return; const every = setInterval(() => { if (!document.hidden) load() }, 8000); return () => clearInterval(every) }, [writing, load])
 
-  if (status === 'loading') return <PageHead tone="lavender" title={t.title}><p role="status" className="loading">{all.journal.loading}</p></PageHead>
-  if (status !== 'in') return <PageHead tone="lavender" title={t.title} lead={t.denied}><Link className="btn" to="account">{t.signIn}</Link></PageHead>
-  if (error === 'not_found') return <PageHead tone="lavender" title={t.title} lead={t.denied} />
+  if (error === 'not_found') return <p>{t.denied}</p>
   return (
     <>
-      <PageHead tone="lavender" title={t.title} lead={t.lead}><button className="btn quiet" onClick={load}>{t.refresh}</button></PageHead>
-      <section className="band"><div className="wrap">
+        <p>{t.lead} <button className="text-btn" onClick={load}>{t.refresh}</button></p>
         <p role="status">{note}</p>{unsent && <button className="btn quiet" onClick={() => email(unsent)}>{t.emailAgain}</button>}
         {error ? <p role="alert" className="error">{t.errors[error] ?? t.errors.server}</p> : !list ? <p className="loading">{all.journal.loading}</p> : !list.length && <p className="lead">{t.none}</p>}
         {list?.map((x) => <Reading key={x.order_id} item={x} reload={load} sent={() => { email(x.order_id); setList((l) => l!.filter((y) => y.order_id !== x.order_id)); scrollTo(0, 0) }} />)}
-      </div></section>
     </>
   )
+}
+
+export function Review() {
+  const all = useT(), t = all.review, { status } = useAuth()
+  if (status === 'loading') return <PageHead tone="lavender" title={t.title}><p role="status" className="loading">{all.journal.loading}</p></PageHead>
+  if (status !== 'in') return <PageHead tone="lavender" title={t.title} lead={t.denied}><Link className="btn" to="account">{t.signIn}</Link></PageHead>
+  return <><PageHead tone="lavender" title={t.title} /><section className="band"><div className="wrap"><ReviewList /></div></section></>
 }

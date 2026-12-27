@@ -1,7 +1,7 @@
 /**
  * Sends an approved reading to the customer's email. Only the owner (table `reviewers`) can call it, and only for a
  * paid order whose reading has already been approved: the text comes from the database, never from the request.
- * POST { action: 'ready' } | { order_id }     Secret: RESEND_API_KEY (sending access is enough).
+ * POST { action: 'ready' } | { order_id, again? }     Secret: RESEND_API_KEY (sending access is enough).
  */
 import { currentUser, db, env, findOrder, json, must, readJson, Refusal, serve } from '../_shared/core.ts'
 
@@ -36,7 +36,7 @@ serve(async (req) => {
   if (!key) throw new Refusal('email_off', 503)
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST', signal: AbortSignal.timeout(15_000),
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': `reading/${order.id}` },
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Idempotency-Key': input.again === true ? `reading/${order.id}/${Math.floor(Date.now() / 6e4)}` : `reading/${order.id}` },
     body: JSON.stringify({ from: 'SHE FAE <no-reply@shefaes.com>', to: [order.customer_email], subject: `قراءتك جاهزة: ${order.product_name} | SHE FAE`,
       html: page(order.product_name, r.reply, !!r.automatic), text: `${r.reply}\n\nhttps://www.shefaes.com/#account` }),
   })

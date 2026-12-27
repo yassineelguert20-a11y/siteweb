@@ -219,3 +219,15 @@ shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 .review-body { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px clamp(28px, 5vw, 64px); margin-top: 24px } .review h3 { font: 600 16px/1.8 var(--body) } .review dl > div { padding: 12px 0; border-bottom: 1px solid var(--line) } .review dt { font-size: 14.5px; color: var(--soft) } .review dd { white-space: pre-wrap; overflow-wrap: anywhere; text-align: start } .review dl { direction: rtl } .review dd[dir=auto] { text-align: right }
 .review textarea { font-size: 17px; line-height: 2; padding: 18px 20px }
 @media (max-width: 860px) { .review-body { grid-template-columns: minmax(0, 1fr) } }
+
+/* The owner's page */
+.adm-head > .wrap { display: block; padding-bottom: 0 } .adm-head nav { margin-top: 28px } .adm-head nav ul { display: flex; flex-wrap: wrap; gap: 8px }
+.adm-head nav a { display: flex; align-items: center; min-height: 46px; padding: 6px 20px; border: 1px solid var(--brown); border-radius: 99px; text-decoration: none } .adm-head nav a[aria-current] { background: var(--brown-deep); border-color: var(--brown-deep); color: var(--ivory) }
+.band.adm { padding-top: 32px } .adm-refresh { margin-bottom: 20px }
+.adm-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); border-block: 1px solid var(--line) } .adm-numbers > div { padding: 22px 0; padding-inline-end: 20px } .adm-numbers dt { color: var(--soft); font-size: 15.5px } .adm-numbers dd:not(.fine) { font: 400 32px/1.5 var(--head) }
+.adm-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin: 48px 0 8px } .adm-title h2 { font-size: 24px }
+.adm-list > li { padding: 18px 0; border-bottom: 1px solid var(--line) } .adm-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr) minmax(0, 4fr); gap: 4px 24px; align-items: center } .adm-row strong, .adm-row > div > .fine { display: block; overflow-wrap: anywhere }
+.adm-tags { display: flex; flex-wrap: wrap; gap: 6px } .adm-actions { gap: 0 24px } .adm-text { margin-top: 10px; padding: 18px 22px; background: var(--sage); border-radius: 4px 24px 4px 24px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 46em }
+.adm-tools { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: end; margin-bottom: 16px } .adm-search { flex: 1 1 260px; max-width: 420px }
+.adm-product { display: grid; gap: 14px; max-width: 640px; padding: 10px 0 } .adm-price { display: flex; gap: 14px; align-items: center; font: 400 22px/1.5 var(--head) } .adm-price .tag { font-family: var(--body) }
+@media (max-width: 860px) { .adm-row { grid-template-columns: minmax(0, 1fr) } .adm-head nav a { padding-inline: 16px; min-height: 44px } }

@@ -15,7 +15,7 @@ const { PG_BIN, POSTGREST, DENO } = process.env
 const root = new URL('../', import.meta.url).pathname
 const dir = mkdtempSync('/tmp/shefae-'); chmodSync(dir, 0o777)
 const SECRET = 'x'.repeat(40), PG = 5499, REST = 5498, GATE = 5497, PP = 5496, SHOP = 5489, AI = 5488
-const fnPort = { 'paypal-create-order': 5490, 'paypal-capture-order': 5491, 'paypal-webhook': 5492, 'store-order': 5493, 'shopify-checkout': 5494, 'shopify-webhook': 5495 }
+const fnPort = { 'paypal-create-order': 5490, 'paypal-capture-order': 5491, 'paypal-webhook': 5492, 'store-order': 5493, 'shopify-checkout': 5494, 'shopify-webhook': 5495, admin: 5487, 'reading-email': 5486 }
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const jwt = (p) => { const d = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ exp: 4e9, ...p })}`; return `${d}.${createHmac('sha256', SECRET).update(d).digest('base64url')}` }
 const SERVICE = jwt({ role: 'service_role' }), ANON = jwt({ role: 'anon' })
@@ -78,6 +78,7 @@ async function gateway(q, r) {
     const res = await fetch(`http://localhost:${REST}${q.url.slice(8)}`, { method: q.method, headers: h, body: q.raw || undefined })
     r.writeHead(res.status, { 'content-type': res.headers.get('content-type') ?? 'application/json' }); return r.end(await res.text())
   }
+  if (q.url.startsWith('/auth/v1/admin/users')) return tok === SERVICE ? send(r, 200, { users: [A, B].map((id) => ({ id, email: `${id === A ? 'a' : 'b'}@test.dev`, created_at: '2026-12-01T00:00:00Z', user_metadata: {} })) }) : send(r, 401, {})
   if (q.url === '/auth/v1/user') { const id = [A, B].find((x) => userJwt(x) === tok); return id ? send(r, 200, { id, email: id === A ? 'a@test.dev' : 'b@test.dev', aud: 'authenticated' }) : send(r, 401, { msg: 'bad' }) }
   if (q.url.startsWith('/storage/v1/')) {
     if (tok !== SERVICE) return send(r, 400, { message: 'denied' })
@@ -101,7 +102,7 @@ before(async () => {
     insert into auth.users values ('${A}'), ('${B}');
     create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
-  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql', '20261226_shopify.sql', '20261226_shopify_email.sql', '20261226_automatic.sql', '20261226_automatic_since.sql', '20261227_review.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
+  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql', '20261226_shopify.sql', '20261226_shopify_email.sql', '20261226_automatic.sql', '20261226_automatic_since.sql', '20261227_review.sql', '20261227_owner_page.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
   writeFileSync(join(dir, 'rest.conf'), `db-uri = "postgres://authenticator@localhost:${PG}/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "${SECRET}"\nserver-port = ${REST}\n`)
   kids.push(spawn(POSTGREST, [join(dir, 'rest.conf')], { stdio: 'ignore' }))
   listen(PP, paypalServer); listen(SHOP, shopServer); listen(AI, aiServer); listen(GATE, gateway)
@@ -366,4 +367,24 @@ test('review: only the owner sees drafts, and only approval sends a reading', as
   const has = async () => (await call('store-order', { action: 'review_list' }, A)).list.some((x) => x.order_id === h.order_id); assert.equal(await has(), true)
   psql(`update orders set status='refunded' where id='${h.order_id}'`); assert.equal(await has(), false)
   assert.equal((await call('store-order', { action: 'review_send', order_id: h.order_id, text }, A)).error, 'already_sent')
+})
+
+test('owner page: closed to everyone else, shows people, orders and sales, edits only name, text and visibility', async () => {
+  psql(`insert into reviewers (user_id) values ('${A}') on conflict do nothing`)
+  const o = await paid('chart', 40, B)
+  for (const who of [undefined, B]) {
+    for (const action of ['overview', 'reading', 'product_save']) assert.equal((await call('admin', { action, order_id: o.order_id, id: 'chart', name: 'hacked', description: 'hacked', active: true }, who)).http, 404)
+    assert.equal((await call('reading-email', { order_id: o.order_id }, who)).http, 404)
+  }
+  const d = await call('admin', { action: 'overview' }, A)
+  assert.equal(d.http, 200); assert.equal(d.people.length, 2); assert.ok(d.orders.some((x) => x.id === o.order_id && x.reading.status === 'awaiting_details'))
+  assert.ok(!/access_hash|secret|birth/.test(JSON.stringify(d)))
+  const was = psql(`select price from products where id='chart'`)
+  assert.equal((await call('admin', { action: 'product_save', id: 'chart', name: 'اسم', description: 'وصف جديد للقراءة', active: true, price: 1 }, A)).http, 200)
+  assert.equal(psql(`select name||price from products where id='chart'`), 'اسم' + was)
+  assert.equal((await call('admin', { action: 'product_save', id: 'chart', name: '', description: 'x', active: true }, A)).error, 'invalid')
+  assert.equal((await call('reading-email', { order_id: o.order_id }, A)).error, 'incomplete')
+  psql(`update reading_requests set status='completed', reply='نص القراءة' where order_id='${o.order_id}'`)
+  assert.equal((await call('admin', { action: 'reading', order_id: o.order_id }, A)).reply, 'نص القراءة')
+  assert.deepEqual(await call('reading-email', { order_id: o.order_id }, A), { http: 200, sent: false, test: true })
 })

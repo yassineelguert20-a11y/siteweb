@@ -1,7 +1,7 @@
 import { useEffect, useState, type AnchorHTMLAttributes } from 'react'
 
 /** Hash routes, e.g. #chart, #checkout-chart, #love-compatibility. */
-export const pages = ['home', 'chart', 'love', 'energy', 'journal', 'contact', 'shop', 'test', 'checkout', 'order', 'account', 'review'] as const
+export const pages = ['home', 'chart', 'love', 'energy', 'journal', 'contact', 'shop', 'test', 'checkout', 'order', 'account', 'review', 'admin'] as const
 export type Page = (typeof pages)[number]
 export interface Route { page: Page; param: string }
 
