@@ -4,10 +4,10 @@ import { PageHead } from '../components/PageHead'
 import { useProducts } from '../services/store'
 
 export function Shop() {
-  const s = useT().shop, mixed = useProducts().products?.some((p) => p.automatic)
+  const s = useT().shop, { products } = useProducts(), byHand = !!products && !products.some((p) => p.automatic)
   return (
     <>
-      <PageHead tone="rose" title={s.title} lead={mixed ? s.leadMixed : s.lead} />
+      <PageHead tone="rose" title={s.title} lead={byHand ? s.lead : s.leadMixed} />
       <section className="band"><div className="wrap">
         <ProductCards />
         <p className="fine">{s.payment}</p>
