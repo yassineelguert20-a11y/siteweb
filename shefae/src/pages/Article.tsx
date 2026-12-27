@@ -16,7 +16,7 @@ export function ArticlePage({ param }: PageProps) {
         <h1>{article.title}</h1><p className="lead">{article.lead}</p><p className="fine">{article.topic}، {t.common.minutes(article.minutes)}</p>
       </div></header>
       <div className="band"><div className="reading prose">
-        {article.body.map((s) => <section key={s.h}><h2>{s.h}</h2>{s.p.map((p) => <p key={p}>{p}</p>)}</section>)}
+        {article.body.map((s) => <section key={s.h}>{s.h && <h2>{s.h}</h2>}{s.p.map((p) => <p key={p}>{p}</p>)}</section>)}
         <p className="fine">{a.care}</p>
       </div></div>
       <section className={`band ${article.tone}`}><div className="reading">
