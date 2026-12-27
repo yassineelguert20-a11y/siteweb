@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { supabaseEnv } from '../config'
-import { emailLink, returnUrl, supabase } from './supabase'
+import { emailLink, resetKey, returnUrl, supabase } from './supabase'
 
 export interface Account { id: string; email: string }
 interface AuthState { status: 'off' | 'loading' | 'out' | 'in'; account: Account | null; recovering: boolean; endRecovery: () => void }
@@ -55,7 +55,15 @@ export const instantSignUp = () => (instant ??= fetch(`${supabaseEnv.url}/auth/v
   .then((r) => r.json()).then((s) => s.mailer_autoconfirm === true && s.disable_signup !== true).catch(() => { instant = null; return false }))
 export const sendReset = async (email: string): Outcome =>
   code((await supabase!.auth.resetPasswordForEmail(email, { redirectTo: returnUrl() })).error)
-export const setPassword = async (password: string): Outcome => code((await supabase!.auth.updateUser({ password })).error)
+let unusedKey = resetKey
+export async function setPassword(password: string): Outcome {
+  if (unusedKey) {
+    const { error } = await supabase!.auth.verifyOtp({ token_hash: unusedKey, type: 'recovery' })
+    if (error) return code(error)
+    unusedKey = ''
+  }
+  return code((await supabase!.auth.updateUser({ password })).error)
+}
 export async function signOut() {
   await supabase!.auth.signOut({ scope: 'local' })
   // Order links kept in this browser stay: guests need them, and they open nothing without their secret.

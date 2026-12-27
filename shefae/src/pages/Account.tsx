@@ -3,7 +3,7 @@ import { useT } from '../i18n'
 import { Link } from '../router'
 import type { BirthInput } from '../services/astrology'
 import { sendReset, setPassword, signIn, signOut, signUp, useAuth } from '../services/auth'
-import { emailLink } from '../services/supabase'
+import { emailLink, resetKey } from '../services/supabase'
 import { loadProfile, saveProfile } from '../services/profile'
 import { OrderList } from '../components/OrderList'
 import { ReviewLink } from './Review'
@@ -37,7 +37,7 @@ function useErrorText() {
 /** Sign-in and sign-up. `buying` is the shorter form shown before a payment. */
 export function AuthForms({ buying }: { buying?: boolean }) {
   const t = useT().account, err = useErrorText()
-  const [mode, setMode] = useState<Mode>(buying ? 'up' : 'in')
+  const [mode, setMode] = useState<Mode>(buying ? 'up' : emailLink?.error ? 'reset' : 'in')
   const { busy, message, setMessage, run } = useSubmit()
   const first = useRef(true)
   useEffect(() => { if (first.current && emailLink?.error) setMessage({ text: err('otp_expired'), bad: true }); first.current = false }, [])
@@ -115,8 +115,8 @@ export function AccountPage() {
   const head = (body: ReactNode, lead = a.lead) => <PageHead tone="lavender" title={a.title} lead={lead}>{body}</PageHead>
   if (status === 'off') return head(<p className="notice">{a.off}</p>)
   if (status === 'loading') return head(<p>{t.journal.loading}</p>)
+  if (recovering && (account || resetKey)) return head(<NewPassword done={endRecovery} />, '')
   if (!account) return head(<AuthForms />)
-  if (recovering) return head(<NewPassword done={endRecovery} />, '')
   return (
     <>
       <section className="page-head lavender"><div className="wrap"><div><h1>{a.title}</h1><p className="lead"><bdi dir="ltr">{account.email}</bdi></p></div><button className="btn quiet" onClick={signOut}>{a.signOut}</button></div></section>
