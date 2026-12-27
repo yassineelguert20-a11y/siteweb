@@ -9,7 +9,7 @@ const PEOPLE = 1000
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 
 async function overview() {
-  const [users, profiles, orders, readings, messages, products, paid] = await Promise.all([
+  const [users, profiles, orders, readings, messages, products, paid, visits] = await Promise.all([
     db.auth.admin.listUsers({ page: 1, perPage: PEOPLE }),
     db.from('profiles').select('id, display_name'),
     db.from('orders').select('id, user_id, customer_email, product_name, amount, currency, mode, status, created_at, paid_at').order('created_at', { ascending: false }).limit(300),
@@ -17,6 +17,7 @@ async function overview() {
     db.from('messages').select('id, name, message, created_at').order('created_at', { ascending: false }).limit(100),
     db.from('products').select('id, name, description, price, currency, active').order('sort'),
     db.from('orders').select('user_id, amount, currency, paid_at, created_at').eq('mode', 'live').eq('status', 'paid'),
+    db.rpc('visit_days'),
   ])
   if (users.error) throw new Error('users')
   const names = new Map((must(profiles) ?? []).map((p) => [p.id, p.display_name]))
@@ -31,6 +32,7 @@ async function overview() {
     messages: must(messages) ?? [],
     products: (must(products) ?? []).map((p) => ({ ...p, price: Number(p.price) })),
     sales: live.map((o) => ({ amount: Number(o.amount), at: o.paid_at ?? o.created_at })),
+    visits: must(visits) ?? [],
   })
 }
 

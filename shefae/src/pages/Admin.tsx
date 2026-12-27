@@ -10,13 +10,31 @@ import { ReviewList } from './Review'
 interface Order { id: string; customer_email: string; product_name: string; amount: number; currency: string; mode: 'sandbox' | 'live'; status: OrderStatus; created_at: string; paid_at: string | null; reading: { status: ReadingStatus; submitted_at: string | null } | null }
 interface Person { id: string; email: string; name: string | null; created_at: string; last_seen: string | null; orders: number; spent: number }
 interface Item { id: string; name: string; description: string; price: number; currency: string; active: boolean }
-interface Data { people: Person[]; orders: Order[]; messages: { id: number; name: string; message: string; created_at: string }[]; products: Item[]; sales: { amount: number; at: string }[] }
+interface Data { people: Person[]; orders: Order[]; messages: { id: number; name: string; message: string; created_at: string }[]; products: Item[]; sales: { amount: number; at: string }[]; visits?: { day: string; people: number }[] }
 
 const TABS = ['home', 'readings', 'orders', 'people', 'products', 'messages'] as const
 const PROMISE = 48 * 36e5 // the payment page promises the reading within 48 hours
 const open = (o: Order) => o.status === 'paid' && !!o.reading && (o.reading.status === 'pending' || o.reading.status === 'in_progress')
 const since = (at: string, days: number) => Date.now() - Date.parse(at) < days * 864e5
 const sum = (list: { amount: number }[]) => list.reduce((s, x) => s + x.amount, 0)
+
+/** Visitors: three totals and a bar for each of the last 14 days. Days are Casablanca days, as the counter saves them. */
+function Visits({ rows }: { rows: { day: string; people: number }[] }) {
+  const t = useT().admin.visits, f = useFormat()
+  const by = new Map(rows.map((r) => [r.day, r.people]))
+  const now = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca' }).format(new Date())}T12:00:00`)
+  const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - i); return { d, n: by.get(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`) ?? 0 } })
+  const total = (n: number) => days.slice(0, n).reduce((s, x) => s + x.n, 0), last = days.slice(0, 14).reverse(), top = Math.max(1, ...last.map((x) => x.n))
+  return (
+    <section className="adm-visits"><h2>{t.title}</h2>
+      {!rows.length ? <p>{t.none}</p> : <>
+        <dl className="adm-numbers">{([[t.today, 1], [t.week, 7], [t.month, 30]] as const).map(([name, n]) => <div key={n}><dt>{name}</dt><dd>{total(n)}</dd></div>)}</dl>
+        <h3>{t.days}</h3>
+        <ol className="adm-bars">{last.map(({ d, n }) => <li key={+d} title={f.day(d)}><span className="sr">{f.day(d)}، {t.people(n)}</span><b aria-hidden="true">{n}</b><i aria-hidden="true" style={{ height: `${(n / top) * 110}px` }} /><small aria-hidden="true">{d.getDate()}</small></li>)}</ol>
+        <p className="fine">{t.note(f.date(new Date(`${rows[rows.length - 1].day}T12:00:00`)))}</p></>}
+    </section>
+  )
+}
 
 function OrderRow({ o }: { o: Order }) {
   const t = useT().admin, f = useFormat()
@@ -120,6 +138,7 @@ export function Admin({ param }: { param: string }) {
           <div><dt>{t.numbers.total}</dt><dd><Price amount={sum(d.sales)} currency="USD" /></dd><dd className="fine">{t.numbers.sales(d.sales.length)}</dd></div>
           <div><dt>{t.numbers.people}</dt><dd>{d.people.length}</dd><dd className="fine">{t.numbers.week(d.people.filter((p) => since(p.created_at, 7)).length)}</dd></div>
         </dl>
+        {d.visits && <Visits rows={d.visits} />}
         <div className="adm-title"><h2>{t.lastOrders}</h2><Link className="more" to="admin-orders">{t.all}</Link></div>
         {list(settled.filter((o) => o.mode === 'live').slice(0, 5).map((o) => <OrderRow key={o.id} o={o} />))}
         <div className="adm-title"><h2>{t.lastPeople}</h2><Link className="more" to="admin-people">{t.all}</Link></div>

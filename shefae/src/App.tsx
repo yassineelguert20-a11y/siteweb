@@ -18,6 +18,7 @@ import { Review } from './pages/Review'
 import { Admin } from './pages/Admin'
 import { Shop } from './pages/Shop'
 import { AuthProvider } from './services/auth'
+import { countVisit } from './services/visits'
 import { Contact } from './pages/Contact'
 import { JournalPage } from './pages/Journal'
 
@@ -34,6 +35,8 @@ function Shell() {
   const main = useRef<HTMLElement>(null)
   const first = useRef(true)
   const View = views[page]
+
+  useEffect(() => { countVisit() }, [])
 
   useEffect(() => {
     const name = page === 'test' ? t.home.discover.title : page === 'checkout' ? t.checkout.title : page === 'order' ? t.order.title : page === 'review' ? t.review.title : page === 'admin' ? t.admin.title : t.nav[page]

@@ -102,7 +102,7 @@ before(async () => {
     insert into auth.users values ('${A}'), ('${B}');
     create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
-  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql', '20261226_shopify.sql', '20261226_shopify_email.sql', '20261226_automatic.sql', '20261226_automatic_since.sql', '20261227_review.sql', '20261227_owner_page.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
+  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql', '20261226_shopify.sql', '20261226_shopify_email.sql', '20261226_automatic.sql', '20261226_automatic_since.sql', '20261227_review.sql', '20261227_owner_page.sql', '20261227_visits.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
   writeFileSync(join(dir, 'rest.conf'), `db-uri = "postgres://authenticator@localhost:${PG}/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "${SECRET}"\nserver-port = ${REST}\n`)
   kids.push(spawn(POSTGREST, [join(dir, 'rest.conf')], { stdio: 'ignore' }))
   listen(PP, paypalServer); listen(SHOP, shopServer); listen(AI, aiServer); listen(GATE, gateway)
@@ -387,4 +387,12 @@ test('owner page: closed to everyone else, shows people, orders and sales, edits
   psql(`update reading_requests set status='completed', reply='نص القراءة' where order_id='${o.order_id}'`)
   assert.equal((await call('admin', { action: 'reading', order_id: o.order_id }, A)).reply, 'نص القراءة')
   assert.deepEqual(await call('reading-email', { order_id: o.order_id }, A), { http: 200, sent: false, test: true })
+})
+
+test('visits: one per visitor per day, the owner is not counted, only the owner page reads them', async () => {
+  const v = '11111111-1111-4111-8111-111111111111', hit = (id, tok) => rest('rpc/count_visit', tok, { method: 'POST', body: JSON.stringify({ p_visitor: id }) })
+  assert.ok((await hit(v)).status < 300); await hit(v); await hit('22222222-2222-4222-8222-222222222222', userJwt(B)); await hit('33333333-3333-4333-8333-333333333333', userJwt(A))
+  assert.equal(psql('select count(*) from visits'), '2')
+  for (const tok of [ANON, userJwt(B)]) { assert.ok((await rest('visits', tok)).status >= 400); assert.ok((await rest('rpc/visit_days', tok, { method: 'POST', body: '{}' })).status >= 400) }
+  assert.equal((await call('admin', { action: 'overview' }, A)).visits[0].people, 2)
 })
