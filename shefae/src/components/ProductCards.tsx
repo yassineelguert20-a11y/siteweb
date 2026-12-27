@@ -27,7 +27,7 @@ export function ProductCards() {
         <span className="arch"><ArchArt id={artFor(x.id)} /></span>
         <div className="product-body">
           <h2>{x.name}</h2><p>{x.description}</p><span className="by-human">{x.automatic ? s.auto : s.human}</span>
-          <div className="cost"><strong><Price amount={x.price} currency={x.currency} /></strong><span>{s.once}</span></div>
+          <div className="cost"><strong><Price amount={x.price} currency={x.currency} /></strong></div>
           <BuyLink product={x} />
           <Sample id={x.id} />
         </div>

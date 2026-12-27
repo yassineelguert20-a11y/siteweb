@@ -13,7 +13,7 @@ export function Services() {
       {products ? <ul className="services">{products.filter((x) => !isDoor(x)).map((x) => (
         <li key={x.id}>
           <div><h3>{x.name}</h3><p>{x.description}</p><span className="by-human">{x.automatic ? t.shop.auto : t.shop.human}</span></div>
-          <div className="cost"><strong><Price amount={x.price} currency={x.currency} /></strong><span>{t.shop.once}</span></div>
+          <div className="cost"><strong><Price amount={x.price} currency={x.currency} /></strong></div>
           <BuyLink product={x} quiet />
         </li>
       ))}</ul> : <ProductsState failed={failed} retry={retry} />}
