@@ -88,6 +88,9 @@ const WINDOW = 'shefae-pay'
 /** Browsers inside apps (Instagram, TikTok…) cannot open a second window: there the page itself goes to Shopify. */
 const inApp = () => /Instagram|GSA\/|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Pinterest\/|Line\/|; wv\)/i.test(navigator.userAgent)
 
+/** What the Shopify store accepts, as its own footer lists it. Icons: Shopify's payment_icons (MIT). Change this list when the store's methods change. */
+const PAY_LOGOS = [['visa', 'Visa'], ['master', 'Mastercard'], ['american_express', 'American Express'], ['apple_pay', 'Apple Pay'], ['google_pay', 'Google Pay'], ['paypal', 'PayPal'], ['discover', 'Discover'], ['diners_club', 'Diners Club'], ['jcb', 'JCB']] as const
+
 /** The turning moon of the opening screen (index.html), shown again while the payment page is being prepared. */
 const moonHere = (on: boolean) => document.documentElement.classList.toggle('opening', on)
 function moonIn(tab: Window, text: string) {
@@ -189,7 +192,6 @@ function ShopifyPay({ product, focus }: { product: Product; focus: boolean }) {
   return (
     <div className="pay">
       <button ref={button} className="btn" disabled={step !== 'idle'} aria-busy={step !== 'idle'} onClick={pay}>{step === 'idle' ? (message ? t.again : t.shopify) : t[step]}</button>
-      <p className="fine">{t.methods}</p>
       <p role="alert" className="error">{message}</p>
       <shopify-checkout ref={kit} target={WINDOW} telemetry="false" log-level="none">
         <div slot="overlay" className="pay-over"><p>{t.inWindow}</p><button className="btn" onClick={() => kit.current?.focus()}>{t.toWindow}</button></div>
@@ -249,6 +251,7 @@ export function Checkout({ param }: PageProps) {
         {status === 'loading' || (status === 'out' && accountFirst === null) ? <p role="status" className="loading">{t.loading}</p>
           : status === 'out' && accountFirst ? <AuthForms buying /> : <Payment product={product} focus={signed.current && status === 'in'} />}
         <p className="fine">{t.secure} {status === 'out' && accountFirst === false && <>{t.guest} <Link to="account">{t.signIn}</Link></>}</p>
+        <ul className="pay-logos" aria-label={t.methods}>{PAY_LOGOS.map(([file, name]) => <li key={file}><img src={`/pay/${file}.svg`} width="38" height="24" alt={name} /></li>)}</ul>
       </div>
     </div></section>
   )
