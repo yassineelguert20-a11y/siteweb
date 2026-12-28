@@ -1,11 +1,11 @@
 /** The visitor's test, kept in this browser until the result is paid for and written. */
 import type { tests } from '../i18n/ar/tests'
-import { callStore, orderKeys } from './store'
+import { callStore, errorCode, orderKeys } from './store'
 
 export type TestId = keyof typeof tests.items
-export interface TestState { name: string; date: string; time: string; timeUnknown: boolean; zone: string; city: string; partnerDate: string; answers: (number | null)[]; step: number }
+export interface TestState { name: string; date: string; time: string; timeUnknown: boolean; zone: string; city: string; partnerDate: string; answers: (number | null)[]; step: number; /** Her one question, optional: sent after the result is written. */ question: string }
 export const COUNT = 6
-export const emptyTest: TestState = { name: '', date: '', time: '', timeUnknown: false, zone: '', city: '', partnerDate: '', answers: Array(COUNT).fill(null), step: 0 }
+export const emptyTest: TestState = { name: '', date: '', time: '', timeUnknown: false, zone: '', city: '', partnerDate: '', answers: Array(COUNT).fill(null), step: 0, question: '' }
 export const testKey = (id: string) => `shefae.test.${id}`
 
 /** Country of birth → time zone. Countries with several zones are left to "other". */
@@ -32,5 +32,8 @@ export async function sendTest(orderId: string, id: string, s: TestState) {
     action: 'details', ...orderKeys(orderId), customer_name: s.name, birth_date: s.date, birth_time: s.time, time_unknown: s.timeUnknown,
     zone: s.zone === OTHER ? '' : s.zone, birth_place: [s.city.trim(), country].filter(Boolean).join('، '), partner_date: id === 'self_marriage' ? s.partnerDate : '', answers: s.answers,
   })
-  try { localStorage.removeItem(testKey(id)) } catch { /* nothing was kept */ }
+  const question = (s.question ?? '').trim()
+  const asked = question.length < 5 || await callStore('reading-question', { action: 'ask', ...orderKeys(orderId), text: question }).then(() => true, (e) => errorCode(e) === 'already_sent')
+  // A question that did not arrive stays here, ready in the box under the result.
+  try { if (asked) localStorage.removeItem(testKey(id)); else localStorage.setItem(testKey(id), JSON.stringify({ ...emptyTest, question })) } catch { /* nothing was kept */ }
 }

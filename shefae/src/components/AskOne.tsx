@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useT } from '../i18n'
 import { callStore, errorCode, orderKeys } from '../services/store'
+import { readTest, type TestId } from '../services/test'
 
 interface View { can: boolean; question: string | null; answer: string | null }
 
 /** Under a test result: she may ask one question. The answer is written and shown here within about a minute. */
-export function AskOne({ orderId }: { orderId: string }) {
+export function AskOne({ orderId, id }: { orderId: string; id: TestId }) {
   const t = useT().tests.ask
   const [view, setView] = useState<View | null>(null)
-  const [text, setText] = useState('')
+  const [text, setText] = useState(() => readTest(id).question ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const look = () => callStore<View>('reading-question', { action: 'view', ...orderKeys(orderId) }).then(setView, () => {})
@@ -35,7 +36,7 @@ export function AskOne({ orderId }: { orderId: string }) {
     <form className="ask" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>
       <h3>{t.title}</h3><p>{t.lead}</p>
       <div className="field"><label htmlFor="ask-one">{t.label}</label>
-        <textarea id="ask-one" rows={4} maxLength={600} value={text} disabled={busy} placeholder={t.hint} aria-invalid={!!error} aria-describedby="ask-note" onChange={(e) => { setText(e.target.value); setError('') }} /></div>
+        <textarea id="ask-one" rows={4} maxLength={600} value={text} disabled={busy} placeholder={t.hints[id]} aria-invalid={!!error} aria-describedby="ask-note" onChange={(e) => { setText(e.target.value); setError('') }} /></div>
       <p role="alert" className="error">{error}</p>
       <div className="row"><button className="btn" disabled={busy}>{busy ? t.sending : t.send}</button></div>
       <p className="fine" id="ask-note">{t.note}</p>

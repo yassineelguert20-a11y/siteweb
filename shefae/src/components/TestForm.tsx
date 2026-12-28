@@ -3,8 +3,8 @@ import { useT } from '../i18n'
 import { useStoredState } from '../services/storage'
 import { COUNT, countries, dateOk, emptyTest, infoReady, OTHER, testKey, type TestId, type TestState } from '../services/test'
 
-/** Birth details, then the questions one by one. `done` is what appears after the last answer. */
-export function TestForm({ id, done }: { id: TestId; done: (state: TestState, restart: () => void) => ReactNode }) {
+/** Birth details, then the questions one by one. `done` is what appears after the last answer; `ask` is the box for her one question. */
+export function TestForm({ id, done }: { id: TestId; done: (state: TestState, ask: ReactNode, restart: () => void) => ReactNode }) {
   const all = useT(), t = all.tests, c = all.chart, { questions } = t.items[id]
   const [s, setS] = useStoredState<TestState>(testKey(id), emptyTest)
   const [error, setError] = useState('')
@@ -38,7 +38,13 @@ export function TestForm({ id, done }: { id: TestId; done: (state: TestState, re
       </form>
     )
   }
-  if (step > COUNT) return <div className="birth">{done(s, () => go(0, { answers: emptyTest.answers }))}</div>
+  if (step > COUNT) {
+    const ask = (
+      <div className="ask ask-early"><h3>{t.ask.title}</h3><p id="t-ask-note">{t.ask.early}</p>
+        <div className="field"><label htmlFor="t-ask">{t.ask.optional}</label><textarea id="t-ask" rows={3} maxLength={600} placeholder={t.ask.hints[id]} aria-describedby="t-ask-note" value={s.question ?? ''} onChange={(e) => set({ question: e.target.value })} /></div></div>
+    )
+    return <div className="birth">{done(s, ask, () => go(0, { answers: emptyTest.answers }))}</div>
+  }
 
   const n = step - 1, item = questions[n]
   // The order of the options changes from question to question, so a pattern cannot be guessed.

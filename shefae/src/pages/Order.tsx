@@ -90,7 +90,7 @@ export function OrderPage({ param }: PageProps) {
       <p role="alert" className="error order-note">{note}</p>
 
       {paid && reading && door && <section className="band"><div className="wrap narrow">
-        {reading.status === 'completed' ? <><TestText text={(reading.reply ?? '').split('\n## كيف كُتبت هذه النتيجة')[0]} /><AskOne orderId={id} /></> : <TestSender orderId={id} id={order.product_id as TestId} done={load} />}
+        {reading.status === 'completed' ? <><TestText text={(reading.reply ?? '').split('\n## كيف كُتبت هذه النتيجة')[0]} /><AskOne orderId={id} id={order.product_id as TestId} /></> : <TestSender orderId={id} id={order.product_id as TestId} done={load} />}
       </div></section>}
       {paid && reading && !door && <section className="band"><div className="wrap split">
         <div><h2>{t.progress}</h2>
