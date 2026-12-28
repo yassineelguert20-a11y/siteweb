@@ -29,7 +29,7 @@ export function AskOne({ orderId, id }: { orderId: string; id: TestId }) {
   if (!view?.can) return null
   if (view.question) return (
     <section className="ask" aria-live="polite"><h3>{t.yours}</h3><p className="ask-q">{view.question}</p>
-      {view.answer ? <><h3>{t.answer}</h3>{view.answer.split(/\n+/).filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}<p className="fine">{t.byAi}</p></> : <p role="status">{t.waiting}</p>}
+      {view.answer ? <><h3>{t.answer}</h3>{view.answer.split(/\n+/).filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}</> : <p role="status">{t.waiting}</p>}
     </section>
   )
   return (
