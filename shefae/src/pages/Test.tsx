@@ -19,7 +19,7 @@ export function TestPage({ param, tone = 'rose' }: PageProps & { tone?: 'rose' |
     <section className={`page-head ${tone}`}><div className="wrap checkout">
       <div className="summary">
         <span className={`arch ${id}`}><ArchArt id={artFor(id)} /></span>
-        <div><h1>{product.name}</h1><p className="test-price">{t.priceNote(price)}</p>
+        <div><h1>{product.name}</h1><p className="test-price">{t.startNote}</p>
           <h2>{t.includes}</h2><ul className="ticks">{t.items[id].includes.map((x) => <li key={x}>{x}</li>)}</ul><p className="fine">{t.auto}</p></div>
       </div>
       <TestForm key={id} id={id} done={(_, restart) => <>

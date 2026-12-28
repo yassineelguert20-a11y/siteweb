@@ -1,6 +1,6 @@
 /** The "Discover yourself" tests. Option order matters: option n belongs to profile n in supabase/functions/_shared/results.ts. */
 export const tests = {
-  priceNote: (price: string) => `الاختبار مجاني، والنتيجة ${price}.`,
+  startNote: 'أدخلي المعلومات بأكبر قدر ممكن من الدقة.',
   ask: { yours: 'سؤالك', answer: 'الجواب' },
   closed: 'ينتظرك في النتيجة الكاملة',
   start: 'ابدئي الاختبار', resultPrice: 'النتيجة',
