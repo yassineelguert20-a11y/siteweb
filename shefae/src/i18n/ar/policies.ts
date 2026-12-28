@@ -4,7 +4,7 @@ interface Section { id: string; title: string; intro?: string; parts: { h: strin
 export const policies = {
   title: 'الشروط والخصوصية', lead: 'ما نحفظه عنك، وما تشترينه، وما يحدث بعد الدفع.', updated: 'آخر تحديث: 28 ديسمبر 2026',
   contact: 'تواصلي معنا', links: { privacy: 'سياسة الخصوصية', terms: 'شروط الاستخدام', refund: 'سياسة الاسترداد' },
-  before: 'المبلغ غير قابل للاسترداد بعد الدفع.', read: 'اقرئي الشروط',
+  before: 'يمكنكِ الاطلاع على', read: 'سياسة الاسترداد والشروط والأحكام',
   sections: [
     // The owner's own text. The AI's part in writing a reading is told in the details form (reading.privacyAuto).
     { id: 'privacy', title: 'سياسة الخصوصية', intro: 'توضح هذه السياسة كيفية جمع معلوماتك الشخصية واستخدامها وحمايتها عند استخدامك لموقع Shefae وطلب إحدى خدماتنا.', parts: [

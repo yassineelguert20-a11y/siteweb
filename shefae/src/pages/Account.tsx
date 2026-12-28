@@ -149,7 +149,7 @@ export function AccountPage() {
       <ReviewLink />
       <section className="band"><div className="wrap"><h2>{t.order.listTitle}</h2><OrderList /></div></section>
       <section className="band sage"><div className="wrap split">
-        <div><h2>{t.journal.title}</h2><p>{t.journal.privacyCloud}</p><p><Link className="more" to="journal">{t.journal.open}</Link></p>
+        <div><h2>{t.journal.title}</h2><p>{a.kept}</p><p><Link className="more" to="journal">{t.journal.open}</Link></p>
           <p className="fine gap">{a.deletion} <Link to="contact">{t.nav.contact}</Link></p></div>
         <div><h2>{a.profile}</h2><p>{a.profileLead}</p><Profile id={account.id} /></div>
       </div></section>
