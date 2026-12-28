@@ -8,6 +8,7 @@ import { HeroSky } from '../components/HeroSky'
 import { DayScore } from '../components/DayReading'
 import { energyOf } from '../services/energy'
 import { DailyPanels } from '../components/DailyPanels'
+import { MarriageMatch } from '../components/MarriageMatch'
 import { MoonWeek } from '../components/MoonWeek'
 import { Services } from '../components/Services'
 
@@ -45,6 +46,8 @@ export function Home() {
           <Doors />
         </div>
       </section>
+
+      <MarriageMatch />
 
       <Services />
 

@@ -5,6 +5,7 @@ import type { BirthInput } from '../services/astrology'
 import { googleOn, sendReset, setPassword, signIn, signInWithGoogle, signOut, signUp, useAuth } from '../services/auth'
 import { emailLink, google, resetKey } from '../services/supabase'
 import { loadProfile, saveProfile } from '../services/profile'
+import { SavedMatch } from '../components/MatchResult'
 import { OrderList } from '../components/OrderList'
 import { ReviewLink } from './Review'
 import { PageHead } from '../components/PageHead'
@@ -52,8 +53,9 @@ function GoogleButton() {
   )
 }
 
-/** Sign-in and sign-up. `buying` is the shorter form shown before a payment. */
-export function AuthForms({ buying }: { buying?: boolean }) {
+/** Sign-in and sign-up. `buying` is the shorter form shown before a payment; `intro` is the same form with other words. */
+export function AuthForms({ buying: paying, intro }: { buying?: boolean; intro?: { title: string; lead: string; next: string } }) {
+  const buying = paying || !!intro
   const t = useT().account, err = useErrorText()
   const [mode, setMode] = useState<Mode>(buying ? 'up' : emailLink?.error ? 'reset' : 'in')
   const { busy, message, setMessage, run } = useSubmit()
@@ -78,12 +80,12 @@ export function AuthForms({ buying }: { buying?: boolean }) {
   })
   return (
     <form className={buying ? 'birth plainform' : 'birth'} key={mode} noValidate onSubmit={submit}>
-      {buying && mode !== 'reset' ? <div><h2>{mode === 'up' ? t.buyTitle : t.modes.in}</h2><p className="fine">{t.buyLead}</p></div> : <h2>{t.modes[mode]}</h2>}
+      {buying && mode !== 'reset' ? <div><h2>{intro ? intro.title : mode === 'up' ? t.buyTitle : t.modes.in}</h2><p className="fine">{intro ? intro.lead : t.buyLead}</p></div> : <h2>{t.modes[mode]}</h2>}
       {mode !== 'reset' && <GoogleButton />}
       {mode === 'up' && !buying && <Field id="name" label={t.name} type="text" autoComplete="given-name" maxLength={100} />}
       <Field id="email" label={t.email} type="email" autoComplete="email" dir="ltr" defaultValue={typed.current} onChange={(e) => { typed.current = e.target.value }} required />
       {mode !== 'reset' && <Field id="password" label={t.password} type="password" dir="ltr" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} hint={mode === 'up' ? t.passwordHint : undefined} required />}
-      <div className="row"><button className="btn" disabled={busy}>{busy ? t.busy : buying && mode === 'up' ? t.buyNext : t.modes[mode]}</button></div>
+      <div className="row"><button className="btn" disabled={busy}>{busy ? t.busy : buying && mode === 'up' ? (intro ? intro.next : t.buyNext) : t.modes[mode]}</button></div>
       <Status m={message} />
       <div className="row">
         {(['in', 'up', 'reset'] as const).filter((m) => m !== mode).map((m) => <button key={m} type="button" className="text-btn" onClick={() => go(m)}>{t.go[m]}</button>)}
@@ -148,6 +150,7 @@ export function AccountPage() {
       <section className="page-head lavender"><div className="wrap"><div><h1>{a.title}</h1><p className="lead"><bdi dir="ltr">{account.email}</bdi></p></div><button className="btn quiet" onClick={signOut}>{a.signOut}</button></div></section>
       <ReviewLink />
       <section className="band"><div className="wrap"><h2>{t.order.listTitle}</h2><OrderList /></div></section>
+      <SavedMatch userId={account.id} />
       <section className="band sage"><div className="wrap split">
         <div><h2>{t.journal.title}</h2><p>{a.kept}</p><p><Link className="more" to="journal">{t.journal.open}</Link></p>
           <p className="fine gap">{a.deletion} <Link to="contact">{t.nav.contact}</Link></p></div>

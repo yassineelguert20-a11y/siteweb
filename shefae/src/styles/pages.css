@@ -249,3 +249,31 @@ shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 .ask-q { padding-inline-start: 16px; border-inline-start: 3px solid var(--brown); white-space: pre-wrap; overflow-wrap: anywhere } .review-body details .result { margin-top: 12px }
 .ask-done { margin-bottom: 28px } .ask-done > div { padding: 18px 0; border-top: 1px solid var(--line) }
 
+
+/* Which sign suits you for marriage? */
+.match-step { scroll-margin-top: 96px } .match-step .error:empty { display: none }
+.sign-glyph { width: 100%; height: 100%; display: block; overflow: visible }
+.signs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 32px clamp(12px, 2vw, 24px); margin: 0; padding: 0; border: 0 }
+.signs label { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; font-weight: 400; cursor: pointer }
+.signs input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer }
+.signs .arch, .match .arch, .match-mine .arch { display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 5 / 6; background: var(--ivory); color: var(--brown); border: 1px solid transparent; transition: background .35s, border-color .35s, color .35s }
+.signs .arch svg { width: 38%; height: auto; margin-top: 12% }
+.signs strong { font: 500 18px/1.5 var(--head); margin-top: 12px } .signs small { color: var(--soft); font-size: 13.5px; line-height: 1.6 }
+.signs label:hover .arch { border-color: var(--brown) }
+.signs input:checked + .arch { background: var(--brown-deep); color: var(--ivory) }
+.signs input:focus-visible + .arch { outline: 2.5px solid var(--brown-deep); outline-offset: 3px }
+.signs ~ .row { margin-top: 36px } .signs ~ .error { margin-top: 20px }
+.match-gate { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 560px); gap: clamp(28px, 6vw, 88px); align-items: center; justify-content: center }
+.match-mine { display: grid; justify-items: center; text-align: center } .match-mine .arch svg, .match .arch svg { width: 44%; height: auto; margin-top: 10% }
+.match-mine p { margin-top: 12px; color: var(--soft); font-size: 15px } .match-mine strong { font: 400 24px/1.5 var(--head) }
+.match-form { padding: clamp(24px, 4vw, 44px); background: var(--ivory); border-radius: 4px 64px 4px 64px } .match-form .birth { margin-top: 0 }
+.match { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 88px); align-items: center }
+.match-pair { display: grid; grid-template-columns: minmax(0, 2fr) 26px minmax(0, 3fr); gap: clamp(10px, 1.6vw, 20px); align-items: center }
+.match figure { margin: 0; text-align: center } .match figcaption { margin-top: 12px } .match figcaption span { display: block; color: var(--soft); font-size: 15px } .match figcaption strong { font: 400 22px/1.5 var(--head) } .match .his strong { font-size: clamp(28px, 3vw, 36px) }
+.match .his .arch { background: var(--brown-deep); color: var(--ivory) } .match-star { fill: var(--brown); width: 26px }
+.match-text { display: grid; gap: 12px } .match-text h3 { font-size: clamp(25px, 2.6vw, 32px); font-weight: 400 } .match-text h3:focus { outline: none } .match-text h4 { margin: 8px 0 -8px; font: 600 16px/1.8 var(--body); color: var(--soft) }
+.match-text > p:not(.fine) { font-size: 18px; line-height: 2; max-width: 36em } .match-text .row { margin-top: 8px }
+.match-pair figure, .match-text { animation: rise .8s var(--ease) backwards } .match-pair .his { animation-delay: .25s } .match-text { animation-delay: .4s }
+@media (max-width: 860px) { .match, .match-gate { grid-template-columns: minmax(0, 1fr) } .match-pair { max-width: 420px; width: 100%; margin-inline: auto } .match-mine .arch { width: 120px } }
+@media (max-width: 760px) { .signs { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+@media (max-width: 560px) { .signs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 14px } .signs strong { font-size: 17px } .signs small { font-size: 13px } .signs ~ .row .btn { width: 100% } }

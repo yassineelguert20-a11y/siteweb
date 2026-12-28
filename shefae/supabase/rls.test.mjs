@@ -57,3 +57,13 @@ test('visitors can send a message and nothing else', async () => {
   await denied(as(db, 'anon', null, 'delete from messages'))
   await assert.rejects(as(db, 'anon', null, `insert into messages (name, message) values (' ', 'b')`), /check constraint/)
 })
+test('a saved marriage match belongs to one account', async () => {
+  const db = await fresh(); await db.exec(await readFile(new URL('./migrations/20261228_marriage.sql', import.meta.url), 'utf8'))
+  const save = (who, uid, sign, match) => as(db, 'authenticated', who, `insert into marriage_matches (user_id, sign, match) values ('${uid}', ${sign}, ${match}) on conflict (user_id) do update set user_id = excluded.user_id, sign = excluded.sign, match = excluded.match`)
+  await save(A, A, 0, 4); await save(A, A, 1, 3)
+  assert.deepEqual(await as(db, 'authenticated', A, 'select sign, match from marriage_matches'), [{ sign: 1, match: 3 }])
+  assert.equal((await as(db, 'authenticated', B, 'select * from marriage_matches')).length, 0)
+  assert.equal((await as(db, 'authenticated', B, 'update marriage_matches set sign = 5 returning sign')).length, 0)
+  await denied(save(B, A, 2, 6)); await denied(as(db, 'anon', null, 'select * from marriage_matches'))
+  await assert.rejects(save(A, A, 12, 3), /check constraint/)
+})
