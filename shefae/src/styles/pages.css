@@ -240,3 +240,7 @@ shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 /* Privacy, terms and refund */
 .policy { scroll-margin-top: 72px } .policy + .policy { padding-top: 0 } .policy h2 { margin-bottom: 8px } .policy h3 { margin: 24px 0 6px } .policy p { max-width: 42em; margin-bottom: 10px } .policy .fine { margin-top: 20px } .policy-nav { display: grid; gap: 6px }
 .foot-legal { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 12px }
+
+/* Continue with Google */
+.google .btn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100% } .google .btn img { flex: none } .google .error:empty { display: none } .google .error { margin-top: 10px }
+.or { display: flex; align-items: center; gap: 14px; margin-top: 18px; color: var(--soft); font-size: 15px } .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line) }

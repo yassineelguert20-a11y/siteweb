@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { supabaseEnv } from '../config'
-import { emailLink, resetKey, returnUrl, supabase } from './supabase'
+import { emailLink, google, resetKey, returnUrl, supabase } from './supabase'
 
 export interface Account { id: string; email: string }
 interface AuthState { status: 'off' | 'loading' | 'out' | 'in'; account: Account | null; recovering: boolean; endRecovery: () => void }
@@ -20,6 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccount((old) => (!u ? null : old?.id === u.id && old.email === u.email ? old : { id: u.id, email: u.email ?? '' }))
       setStatus(u ? 'in' : 'out')
       if (event === 'INITIAL_SESSION' && emailLink) location.hash = 'account'
+      if (event === 'INITIAL_SESSION' && google.back) { location.hash = google.back; if (u) announce() }
     })
     return () => data.subscription.unsubscribe()
   }, [])
@@ -50,9 +51,20 @@ export async function signUp(email: string, password: string, name: string): Pro
  * True when a new account works at once, without a confirmation email (Supabase: Authentication, Sign In / Providers, Email).
  * Only then may a purchase ask for an account first: waiting for an email would stop buyers from paying.
  */
-let instant: Promise<boolean> | null = null
-export const instantSignUp = () => (instant ??= fetch(`${supabaseEnv.url}/auth/v1/settings`, { headers: { apikey: supabaseEnv.key } })
-  .then((r) => r.json()).then((s) => s.mailer_autoconfirm === true && s.disable_signup !== true).catch(() => { instant = null; return false }))
+export const instantSignUp = () => settings().then((s) => s?.mailer_autoconfirm === true && s.disable_signup !== true)
+
+interface Settings { mailer_autoconfirm?: boolean; disable_signup?: boolean; external?: { google?: boolean } }
+let asked: Promise<Settings | null> | null = null
+const settings = () => (asked ??= fetch(`${supabaseEnv.url}/auth/v1/settings`, { headers: { apikey: supabaseEnv.key } }).then((r) => r.json() as Promise<Settings>).catch(() => { asked = null; return null }))
+
+/** Google refuses to open inside the browsers of Instagram, Facebook, TikTok and similar apps, so the button is not offered there. */
+const insideApp = /FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|; wv\)/i.test(navigator.userAgent)
+/** True once Google is switched on in Supabase (Authentication, Sign In / Providers). */
+export const googleOn = () => (insideApp ? Promise.resolve(false) : settings().then((s) => s?.external?.google === true))
+export async function signInWithGoogle(): Outcome {
+  google.leave()
+  return code((await supabase!.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl(), queryParams: { prompt: 'select_account' } } })).error)
+}
 export const sendReset = async (email: string): Outcome =>
   code((await supabase!.auth.resetPasswordForEmail(email, { redirectTo: returnUrl() })).error)
 let unusedKey = resetKey

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { useT } from '../i18n'
 import { Link } from '../router'
 import type { BirthInput } from '../services/astrology'
-import { sendReset, setPassword, signIn, signOut, signUp, useAuth } from '../services/auth'
-import { emailLink, resetKey } from '../services/supabase'
+import { googleOn, sendReset, setPassword, signIn, signInWithGoogle, signOut, signUp, useAuth } from '../services/auth'
+import { emailLink, google, resetKey } from '../services/supabase'
 import { loadProfile, saveProfile } from '../services/profile'
 import { OrderList } from '../components/OrderList'
 import { ReviewLink } from './Review'
@@ -34,6 +34,24 @@ function useErrorText() {
   return (code: string) => e[code] ?? e.unknown
 }
 
+function GoogleButton() {
+  const t = useT().account, err = useErrorText()
+  const [on, setOn] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(google.failed ? t.googleFailed : '')
+  useEffect(() => { let live = true; googleOn().then((x) => { if (live) setOn(x) }); google.failed = false; return () => { live = false } }, [])
+  useEffect(() => { const back = (e: PageTransitionEvent) => { if (e.persisted) setBusy(false) }; addEventListener('pageshow', back); return () => removeEventListener('pageshow', back) }, [])
+  if (!on) return null
+  return (
+    <div className="google">
+      <button type="button" className="btn quiet" disabled={busy} onClick={async () => { setBusy(true); setError(''); const c = await signInWithGoogle(); if (c) { setBusy(false); setError(err(c)) } }}>
+        <img src="/google.svg" width="20" height="20" alt="" />{busy ? t.busy : t.google}</button>
+      <p role="status" className="error">{error}</p>
+      <p className="or"><span>{t.or}</span></p>
+    </div>
+  )
+}
+
 /** Sign-in and sign-up. `buying` is the shorter form shown before a payment. */
 export function AuthForms({ buying }: { buying?: boolean }) {
   const t = useT().account, err = useErrorText()
@@ -61,6 +79,7 @@ export function AuthForms({ buying }: { buying?: boolean }) {
   return (
     <form className={buying ? 'birth plainform' : 'birth'} key={mode} noValidate onSubmit={submit}>
       {buying && mode !== 'reset' ? <div><h2>{mode === 'up' ? t.buyTitle : t.modes.in}</h2><p className="fine">{t.buyLead}</p></div> : <h2>{t.modes[mode]}</h2>}
+      {mode !== 'reset' && <GoogleButton />}
       {mode === 'up' && !buying && <Field id="name" label={t.name} type="text" autoComplete="given-name" maxLength={100} />}
       <Field id="email" label={t.email} type="email" autoComplete="email" dir="ltr" defaultValue={typed.current} onChange={(e) => { typed.current = e.target.value }} required />
       {mode !== 'reset' && <Field id="password" label={t.password} type="password" dir="ltr" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} hint={mode === 'up' ? t.passwordHint : undefined} required />}
