@@ -1,7 +1,7 @@
 /** The "Discover yourself" tests. Option order matters: option n belongs to profile n in supabase/functions/_shared/results.ts. */
 export const tests = {
   priceNote: (price: string) => `الاختبار مجاني، والنتيجة ${price}.`,
-  taste: { free: 'لمحة مجانية من نتيجتك', line: (planet: string, sign: string) => `${planet} عندك في ${sign}`, shows: (style: string) => `وعندك يظهر ذلك في ${style.replace('ما يشعر به', 'ما تشعرين به').replace('أن يُرى', 'أن يراكِ الآخرون')}.`, closed: 'ينتظرك في النتيجة الكاملة' },
+  closed: 'ينتظرك في النتيجة الكاملة',
   start: 'ابدئي الاختبار', resultPrice: 'النتيجة',
   infoTitle: 'بياناتك أولاً', infoLead: 'نحتاجها لحساب مواقع الكواكب يوم ميلادك.',
   country: 'بلد الميلاد', choose: 'اختاري البلد', other: 'بلد آخر', city: 'مدينة الميلاد (اختياري)', cityHint: 'مثال: جدة',

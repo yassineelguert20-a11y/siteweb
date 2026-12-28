@@ -188,7 +188,7 @@ shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 /* Before buying: a sample of the reading, the price of a result, and its first line */
 .sample { width: 100%; margin-top: 6px } .sample summary { min-height: 52px; font-size: 16px } .sample blockquote { padding: 14px 18px; margin: 0 0 12px; background: var(--sage); border-radius: 4px 24px 4px 24px } .sample blockquote strong { font: 500 16px/1.7 var(--head) } .product-body .sample blockquote p { font-size: 16px; line-height: 1.95; color: var(--ink) } .sample .fine { padding-bottom: 14px }
 .test-price { display: inline-block; padding: 4px 16px; border-radius: 99px; background: var(--ivory); font-size: 15.5px }
-.taste { display: grid; gap: 14px } .taste-open { padding: 20px 22px; background: var(--lavender); border-radius: 4px 32px 4px 32px } .taste-open > span { color: var(--soft); font-size: 14.5px } .taste-open strong { display: block; margin: 2px 0 6px; font: 400 24px/1.5 var(--head) } .taste h3 { font-size: 17px; font-weight: 500 }
+.taste { display: grid; gap: 14px } .taste h3 { font-size: 17px; font-weight: 500 }
 .taste ul { display: grid; gap: 14px } .taste li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-items: center } .taste li svg { fill: none; stroke: var(--brown); stroke-width: 1.5 } .taste li i { grid-column: 2; height: 8px; border-radius: 99px; background: linear-gradient(to left, var(--rose), var(--lavender)); opacity: .8 }
 
 /* The energy of the day: verdict, rating, strengths, challenges, advice */
