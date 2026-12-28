@@ -1,0 +1,6 @@
+{
+  // Cloudflare serves the built site as plain files; everything else runs on Supabase.
+  "name": "shefae",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
