@@ -3,6 +3,7 @@ import { useFormat, useT } from '../i18n'
 import { Link } from '../router'
 import { useAuth } from '../services/auth'
 import { callStore, errorCode } from '../services/store'
+import { QuestionList } from '../components/QuestionList'
 import { PageHead } from '../components/PageHead'
 
 interface Item {
@@ -83,6 +84,7 @@ export function ReviewList() {
     <>
         <p>{t.lead} <button className="text-btn" onClick={load}>{t.refresh}</button></p>
         <p role="status">{note}</p>{unsent && <button className="btn quiet" onClick={() => email(unsent)}>{t.emailAgain}</button>}
+        <QuestionList />
         {error ? <p role="alert" className="error">{t.errors[error] ?? t.errors.server}</p> : !list ? <p className="loading">{all.journal.loading}</p> : !list.length && <p className="lead">{t.none}</p>}
         {list?.map((x) => <Reading key={x.order_id} item={x} reload={load} sent={() => { email(x.order_id); setList((l) => l!.filter((y) => y.order_id !== x.order_id)); scrollTo(0, 0) }} />)}
     </>

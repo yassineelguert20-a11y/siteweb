@@ -8,6 +8,7 @@ import { PageHead } from '../components/PageHead'
 import { Price } from '../components/Price'
 import { TestSender, TestText } from '../components/TestResult'
 import type { TestId } from '../services/test'
+import { AskOne } from '../components/AskOne'
 import { ReadingForm } from '../components/ReadingForm'
 
 const stages = ['awaiting_details', 'pending', 'in_progress', 'completed'] as const
@@ -89,7 +90,7 @@ export function OrderPage({ param }: PageProps) {
       <p role="alert" className="error order-note">{note}</p>
 
       {paid && reading && door && <section className="band"><div className="wrap narrow">
-        {reading.status === 'completed' ? <TestText text={reading.reply ?? ''} /> : <TestSender orderId={id} id={order.product_id as TestId} done={load} />}
+        {reading.status === 'completed' ? <><TestText text={(reading.reply ?? '').split('\n## كيف كُتبت هذه النتيجة')[0]} /><AskOne orderId={id} /></> : <TestSender orderId={id} id={order.product_id as TestId} done={load} />}
       </div></section>}
       {paid && reading && !door && <section className="band"><div className="wrap split">
         <div><h2>{t.progress}</h2>

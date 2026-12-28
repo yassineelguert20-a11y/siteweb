@@ -243,3 +243,7 @@ shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 /* Continue with Google */
 .google .btn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100% } .google .btn img { flex: none } .google .error:empty { display: none } .google .error { margin-top: 10px }
 .or { display: flex; align-items: center; gap: 14px; margin-top: 18px; color: var(--soft); font-size: 15px } .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line) }
+
+/* One question after a test result */
+.ask { display: grid; gap: 14px; margin-top: 40px; padding: 28px clamp(20px, 5vw, 34px); background: var(--lavender); border-radius: 4px 40px 4px 40px } .ask h3 { font-size: 22px } .ask .error:empty { display: none } .ask .row { margin: 0 }
+.ask-q { padding-inline-start: 16px; border-inline-start: 3px solid var(--brown); white-space: pre-wrap; overflow-wrap: anywhere } .review-body details .result { margin-top: 12px }

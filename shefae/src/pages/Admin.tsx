@@ -111,11 +111,12 @@ export function Admin({ param }: { param: string }) {
   const all = useT(), t = all.admin, f = useFormat(), { status, account } = useAuth()
   const [data, setData] = useState<Data | null>(null)
   const [at, setAt] = useState(0)
+  const [asked, setAsked] = useState(0)
   const [error, setError] = useState('')
   const [find, setFind] = useState('')
   const [paid, setPaid] = useState(true)
   const tab = TABS.find((x) => x === param) ?? 'home'
-  const load = useCallback(() => { setError(''); return callStore<Data>('admin', { action: 'overview' }).then((d) => { setData(d); setAt(Date.now()) }, (e) => setError(errorCode(e))) }, [])
+  const load = useCallback(() => { setError(''); callStore<{ count: number }>('reading-question', { action: 'count' }).then((r) => setAsked(r.count), () => {}); return callStore<Data>('admin', { action: 'overview' }).then((d) => { setData(d); setAt(Date.now()) }, (e) => setError(errorCode(e))) }, [])
   useEffect(() => { if (account) load(); else setData(null) }, [account?.id, load])
   // Coming back from another tab shows fresh orders.
   useEffect(() => { if (account && at && Date.now() - at > 30_000) load(); setFind('') }, [tab])
@@ -133,7 +134,7 @@ export function Admin({ param }: { param: string }) {
       const waiting = d.orders.filter((o) => open(o) && o.mode === 'live').length, month = d.sales.filter((s) => since(s.at, 30))
       return <>
         <dl className="adm-numbers">
-          <div><dt>{t.numbers.waiting}</dt><dd>{waiting}</dd><dd className="fine"><Link to="admin-readings">{t.write}</Link></dd></div>
+          <div><dt>{t.numbers.waiting}</dt><dd>{waiting + asked}</dd><dd className="fine"><Link to="admin-readings">{t.write}</Link></dd></div>
           <div><dt>{t.numbers.month}</dt><dd><Price amount={sum(month)} currency="USD" /></dd><dd className="fine">{t.numbers.sales(month.length)}</dd></div>
           <div><dt>{t.numbers.total}</dt><dd><Price amount={sum(d.sales)} currency="USD" /></dd><dd className="fine">{t.numbers.sales(d.sales.length)}</dd></div>
           <div><dt>{t.numbers.people}</dt><dd>{d.people.length}</dd><dd className="fine">{t.numbers.week(d.people.filter((p) => since(p.created_at, 7)).length)}</dd></div>

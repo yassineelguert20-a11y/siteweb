@@ -38,7 +38,7 @@ export function useProducts() {
 // ── Edge Functions ──
 export class StoreError extends Error { constructor(public code: string) { super(code) } }
 
-export async function callStore<T>(fn: 'paypal-create-order' | 'paypal-capture-order' | 'store-order' | 'shopify-checkout' | 'reading-email' | 'admin', body?: object): Promise<T> {
+export async function callStore<T>(fn: 'paypal-create-order' | 'paypal-capture-order' | 'store-order' | 'shopify-checkout' | 'reading-email' | 'admin' | 'reading-question', body?: object): Promise<T> {
   const headers: Record<string, string> = { apikey: supabaseEnv.key, 'Content-Type': 'application/json' }
   const session = (await supabase!.auth.getSession()).data.session
   if (session) headers.Authorization = `Bearer ${session.access_token}`
