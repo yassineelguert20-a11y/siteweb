@@ -8,7 +8,6 @@ export const store = {
     // products.automatic decides which label is shown. `human` is true only when the astrologer writes the reading himself.
     auto: 'مراجعة القراءة والإجابة عن استفساراتك من طرف المنجّم.', leadMixed: 'اختاري القراءة، وادفعي مرة واحدة، ثم أرسلي لنا تفاصيلك. لا يوجد اشتراك.',
     human: 'قراءة المنجم، يكتبها لكِ بنفسه',
-    sample: 'اقرئي نموذجاً قبل الحجز', sampleNote: 'هذا مثال على أسلوب القراءة، لخريطة غير خريطتك.',
     visit: 'زوري المتجر', buy: 'احجزي الآن', once: 'تدفعينها مرة واحدة',
     payment: 'الأسعار بالدولار الأمريكي. تدفعين في صفحة Shopify، ولا تصلنا بيانات بطاقتك.',
     loadFailed: 'تعذّر تحميل المنتجات.',
