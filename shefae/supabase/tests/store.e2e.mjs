@@ -421,13 +421,14 @@ test('one question after a test: only for a finished paid test, once, and only t
   assert.deepEqual(await q('view', mine), { http: 200, can: true, question: null, answer: null })
   assert.equal((await q('ask', { secret: 'x'.repeat(64), text: 'سؤال غريبة هنا' })).http, 404); assert.equal((await q('ask', { ...mine, text: ' ' })).error, 'incomplete')
   assert.equal((await q('ask', { ...mine, text: 'لماذا أبتعد دائماً؟' })).question, 'لماذا أبتعد دائماً؟')
+  await until(async () => (await q('view', mine)).answer); assert.match((await q('view', mine)).answer, /^نص القراءة/); assert.match(ai.asked.at(-1).messages[0].content, /سؤالها: لماذا أبتعد دائماً؟/) // written and sent by itself
+  assert.equal((await q('list', {}, A)).done[0].question, 'لماذا أبتعد دائماً؟')
   assert.equal((await q('ask', { ...mine, text: 'سؤال ثانٍ هنا' })).error, 'already_sent')
   const none = await paid('chart', 40); assert.equal((await call('reading-question', { action: 'view', ...none })).can, false)
-  for (const a of ['list', 'count', 'send', 'rewrite']) for (const who of [undefined, B]) assert.equal((await q(a, { ...mine, text: 'x'.repeat(50) }, who)).http, 404)
+  for (const a of ['list', 'count', 'send']) for (const who of [undefined, B]) assert.equal((await q(a, { ...mine, text: 'x'.repeat(50) }, who)).http, 404)
   for (const tok of [ANON, userJwt(B)]) assert.ok((await rest('reading_questions', tok)).status >= 400)
+  psql(`update reading_questions set tries=3, answer=null, answered_at=null where order_id='${o.order_id}'`) // could not be written: the owner answers
   const l = await q('list', {}, A); assert.equal(l.list.find((x) => x.order_id === o.order_id).customer_name, 'سارة')
-  psql(`update reading_questions set draft='مسودة سرية' where order_id='${o.order_id}'`)
-  assert.doesNotMatch(JSON.stringify(await q('view', mine)), /سرية/)
   assert.equal((await q('send', { text: 'هذا جواب واضح عن سؤالك يا سارة.' }, A)).ok, true)
   assert.equal((await q('view', mine)).answer, 'هذا جواب واضح عن سؤالك يا سارة.'); assert.equal((await q('send', { text: 'جواب ثانٍ طويل بما يكفي' }, A)).error, 'already_sent')
 })

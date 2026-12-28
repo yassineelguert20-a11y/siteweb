@@ -1,8 +1,9 @@
 /**
  * One question, one answer, after the result of a "Discover yourself" test.
  * Customer (account or secret order link): { action: 'view' | 'ask', order_id, secret?, text? }
- * Owner (table `reviewers`): { action: 'count' | 'list' | 'send' | 'rewrite', order_id?, text? }
- * Claude writes a draft from her result and her question; she sees nothing before the owner sends it.
+ * Owner (table `reviewers`): { action: 'count' | 'list' | 'send', order_id?, text? }
+ * Claude writes the answer from her result and her question, and it is sent without approval: the owner chose this, and the page says so.
+ * The owner answers only the questions Claude could not, and can read the rest.
  */
 import { authorizedOrder, currentUser, db, env, findOrder, json, must, type Order, readJson, Refusal, serve } from '../_shared/core.ts'
 import { autoReady, claude } from '../_shared/claude.ts'
@@ -24,20 +25,6 @@ async function result(order: Order) {
 }
 const row = async (id: string) => must(await db.from('reading_questions').select('*').eq('order_id', id).maybeSingle())
 
-/** Writes the draft once. An interrupted or failed try is picked up when the owner opens the list. */
-async function write(id: string) {
-  if (!autoReady()) return
-  const q = await row(id), order = await findOrder(id)
-  if (!q || !order || q.answer || q.draft || q.tries >= TRIES || (q.taken_at && Date.parse(q.taken_at) > Date.now() - 18e4)) return
-  const mine = must(await db.from('reading_questions').update({ tries: q.tries + 1, taken_at: new Date().toISOString() }).eq('order_id', id).eq('tries', q.tries).is('draft', null).is('answer', null).select('order_id'))
-  const r = mine?.length ? await result(order) : null
-  if (!r) return
-  const safe = (s: string) => s.replaceAll('</details>', '')
-  const text = await claude(manner, `<details>\nالاسم: ${safe(r.customer_name ?? '')}\nالاختبار: ${order.product_name}\nالنتيجة التي قرأتها:\n${safe(r.reply!.split('\n## كيف كُتبت')[0])}\n\nسؤالها: ${safe(q.question)}\n</details>\n\n${single}`, 8000)
-  if (text.length < 200) throw new Error('claude: unusable answer')
-  must(await db.from('reading_questions').update({ draft: text.replace(/^#+ .*\n+/, '') }).eq('order_id', id).is('answer', null))
-}
-
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const lines = (s: string) => s.split(/\n+/).filter((l) => l.trim()).map((l) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.9">${esc(l.trim())}</p>`).join('')
 async function mail(to: string[], key: string, subject: string, title: string, body: string, link: string, label: string) {
@@ -51,11 +38,40 @@ async function mail(to: string[], key: string, subject: string, title: string, b
   if (!res.ok) console.error('resend', res.status)
   return res.ok
 }
+/** Only when the answer could not be written: then a person has to. */
 async function alertOwner(order: Order) {
   if (order.mode !== 'live') return
   const owners = must(await db.from('reviewers').select('user_id').eq('alerts', true)) ?? []
   const to = (await Promise.all(owners.map((o) => db.auth.admin.getUserById(o.user_id)))).map((u) => u.data.user?.email).filter((x): x is string => !!x)
-  await mail(to, `question/${order.id}`, `سؤال جديد: ${order.product_name}`, `سؤال جديد: ${order.product_name}`, lines('كتبت الزبونة سؤالها بعد النتيجة، وتنتظر الجواب.'), 'https://www.shefaes.com/#admin-readings', 'فتح الأسئلة')
+  await mail(to, `question/${order.id}`, `سؤال يحتاج إلى جواب: ${order.product_name}`, `سؤال يحتاج إلى جواب: ${order.product_name}`, lines('لم يُكتب الجواب تلقائياً، والزبونة تنتظره.'), 'https://www.shefaes.com/#admin-readings', 'فتح السؤال')
+}
+
+/** Puts the answer on her page, once, and sends it to her email. */
+async function answer(order: Order, text: string) {
+  const sent = must(await db.from('reading_questions').update({ answer: text, answered_at: new Date().toISOString(), draft: null }).eq('order_id', order.id).is('answer', null).select('order_id'))
+  if (!sent?.length) return null
+  return order.mode === 'live' && await mail([order.customer_email], `answer/${order.id}`, `جواب سؤالك | SHE FAE`, 'جواب سؤالك', lines(text), `https://www.shefaes.com/#order-${order.id}`, 'افتحي نتيجتك').catch(() => false)
+}
+
+/** Writes the answer and sends it by itself. A failed or interrupted try is repeated while her page is open; after the last one the owner is told. */
+async function write(id: string): Promise<void> {
+  const q = await row(id), order = await findOrder(id)
+  if (!q || !order || q.answer || q.tries >= TRIES || (q.taken_at && Date.parse(q.taken_at) > Date.now() - 18e4)) return
+  const mine = must(await db.from('reading_questions').update({ tries: q.tries + 1, taken_at: new Date().toISOString() }).eq('order_id', id).eq('tries', q.tries).is('answer', null).select('order_id'))
+  const r = mine?.length ? await result(order) : null
+  if (!r) return
+  try {
+    if (!autoReady()) throw new Error('claude: no key')
+    const safe = (s: string) => s.replaceAll('</details>', '')
+    const text = q.draft ?? (await claude(manner, `<details>\nالاسم: ${safe(r.customer_name ?? '')}\nالاختبار: ${order.product_name}\nالنتيجة التي قرأتها:\n${safe(r.reply!.split('\n## كيف كُتبت')[0])}\n\nسؤالها: ${safe(q.question)}\n</details>\n\n${single}`, 8000)).replace(/^#+ .*\n+/, '')
+    if (text.length < 200) throw new Error('claude: unusable answer')
+    await answer(order, text)
+  } catch (e) {
+    console.error('question:', (e as Error).message)
+    if (q.tries + 1 >= TRIES) return alertOwner(order)
+    must(await db.from('reading_questions').update({ taken_at: null }).eq('order_id', id).is('answer', null))
+    return write(id)
+  }
 }
 
 async function waiting() {
@@ -73,37 +89,31 @@ serve(async (req) => {
       const { error } = await db.from('reading_questions').insert({ order_id: order.id, question: text })
       if (error?.code === '23505') throw new Refusal('already_sent', 409)
       if (error) throw new Error(`database: ${error.message}`)
-      later(Promise.all([write(order.id), alertOwner(order)]))
+      later(write(order.id))
     }
     const q = open ? await row(order.id) : null
+    if (q && !q.answer) later(write(order.id)) // picks up an interrupted answer
     return json({ can: !!open, question: q?.question ?? null, answer: q?.answer ?? null })
   }
 
   const user = await currentUser(req)
   if (!user || !must(await db.from('reviewers').select('user_id').eq('user_id', user.id).maybeSingle())) throw new Refusal('not_found', 404)
-  const list = await waiting()
+  const list = (await waiting()).filter((q) => q.tries >= TRIES)
   if (body.action === 'count') return json({ count: list.filter((q) => (q.orders as unknown as { mode: string }).mode === 'live').length })
   if (body.action === 'list') {
-    for (const q of list) if (!q.draft) later(write(q.order_id))
     const ids = list.map((q) => q.order_id)
     const results = ids.length ? must(await db.from('reading_requests').select('order_id, customer_name, reply').in('order_id', ids)) ?? [] : []
     const by = new Map(results.map((r) => [r.order_id, r]))
-    return json({ list: list.map(({ orders, tries, ...q }) => ({ ...q, ...(orders as unknown as { product_name: string; customer_email: string; mode: string }), writing: !q.draft && autoReady() && tries < TRIES, customer_name: by.get(q.order_id)?.customer_name ?? '', result: by.get(q.order_id)?.reply ?? '' })) })
+    const done = must(await db.from('reading_questions').select('order_id, question, answer, answered_at, orders!inner(product_name, customer_email)').not('answer', 'is', null).order('answered_at', { ascending: false }).limit(30)) ?? []
+    return json({ done: done.map(({ orders, ...q }) => ({ ...q, ...(orders as unknown as { product_name: string; customer_email: string }) })), list: list.map(({ orders, tries: _, ...q }) => ({ ...q, ...(orders as unknown as { product_name: string; customer_email: string; mode: string }), customer_name: by.get(q.order_id)?.customer_name ?? '', result: by.get(q.order_id)?.reply ?? '' })) })
   }
   const q = list.find((x) => x.order_id === body.order_id)
   if (!q) throw new Refusal('already_sent', 409)
-  if (body.action === 'rewrite') {
-    must(await db.from('reading_questions').update({ draft: null, tries: 0, taken_at: null }).eq('order_id', q.order_id).is('answer', null))
-    later(write(q.order_id))
-    return json({ ok: true })
-  }
   if (body.action === 'send') {
-    const text = clean(body.text, 10_000), order = (await findOrder(q.order_id))!
+    const text = clean(body.text, 10_000)
     if (text.length < 20) throw new Refusal('incomplete')
-    const sent = must(await db.from('reading_questions').update({ answer: text, answered_at: new Date().toISOString(), draft: null }).eq('order_id', q.order_id).is('answer', null).select('order_id'))
-    if (!sent?.length) throw new Refusal('already_sent', 409)
-    // The answer is on her page from here on; the email is an extra.
-    const mailed = order.mode === 'live' && await mail([order.customer_email], `answer/${order.id}`, `جواب سؤالك | SHE FAE`, 'جواب سؤالك', lines(text), `https://www.shefaes.com/#order-${order.id}`, 'افتحي نتيجتك').catch(() => false)
+    const mailed = await answer((await findOrder(q.order_id))!, text)
+    if (mailed === null) throw new Refusal('already_sent', 409)
     return json({ ok: true, mailed })
   }
   throw new Refusal('invalid')

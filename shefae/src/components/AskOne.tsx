@@ -4,7 +4,7 @@ import { callStore, errorCode, orderKeys } from '../services/store'
 
 interface View { can: boolean; question: string | null; answer: string | null }
 
-/** Under a test result: she may ask one question. The answer shows here once the owner has approved it. */
+/** Under a test result: she may ask one question. The answer is written and shown here within about a minute. */
 export function AskOne({ orderId }: { orderId: string }) {
   const t = useT().tests.ask
   const [view, setView] = useState<View | null>(null)
@@ -16,7 +16,7 @@ export function AskOne({ orderId }: { orderId: string }) {
   const waiting = !!view?.question && !view.answer
   useEffect(() => {
     if (!waiting) return
-    const every = setInterval(() => { if (!document.hidden) look() }, 30_000)
+    const every = setInterval(() => { if (!document.hidden) look() }, 5000)
     return () => clearInterval(every)
   }, [waiting, orderId])
   const send = async () => {
