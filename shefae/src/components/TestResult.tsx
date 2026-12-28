@@ -14,7 +14,7 @@ export function TestSender({ orderId, id, done }: { orderId: string; id: TestId;
   }
   useEffect(() => { const s = readTest(id); if (!sent.current && testReady(s, id)) { sent.current = true; send(s) } }, [])
   if (busy) return <p role="status" className="loading">{t.writing}</p>
-  return <><p role="alert" className="error order-note">{failed ? t.failed : ''}</p><TestForm id={id} done={(s, ask) => <><h2>{t.result}</h2>{ask}<div className="row"><button className="btn" onClick={() => send(s)}>{t.send}</button></div></>} /></>
+  return <><p role="alert" className="error order-note">{failed ? t.failed : ''}</p><TestForm id={id} done={(s) => <><h2>{t.result}</h2><div className="row"><button className="btn" onClick={() => send(s)}>{t.send}</button></div></>} /></>
 }
 
 /** The result arrives as text: "## heading" lines start a section. */

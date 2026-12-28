@@ -249,5 +249,3 @@ shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 .ask-q { padding-inline-start: 16px; border-inline-start: 3px solid var(--brown); white-space: pre-wrap; overflow-wrap: anywhere } .review-body details .result { margin-top: 12px }
 .ask-done { margin-bottom: 28px } .ask-done > div { padding: 18px 0; border-top: 1px solid var(--line) }
 
-.ask-early { margin-top: 0; padding: 22px clamp(18px, 4vw, 26px); border: 0; font-weight: inherit }
-#root .band .ask-early { background: var(--ivory) }
