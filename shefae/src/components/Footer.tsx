@@ -13,7 +13,7 @@ export function Footer() {
         <div className="foot-about"><Link to="home" className="brand" dir="ltr"><Logo /></Link><p>{t.footer.about}</p></div>
         {group(t.footer.explore, ['chart', 'love', 'energy'])}
         {group(t.footer.yours, ['shop', 'journal', 'account', 'contact'])}
-        <div className="foot-note"><p>{t.footer.rights}</p>
+        <div className="foot-note"><ul className="foot-legal">{(['privacy', 'terms', 'refund'] as const).map((x) => <li key={x}><Link to={`policies-${x}`}>{t.policies.links[x]}</Link></li>)}</ul><p>{t.footer.rights}</p>
           <p dir="ltr">Designed &amp; Developed by <a href="https://wa.me/212720030906" target="_blank" rel="noopener">Lumistore</a></p></div>
       </div>
     </footer>

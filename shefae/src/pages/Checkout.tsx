@@ -250,6 +250,7 @@ export function Checkout({ param }: PageProps) {
         <div className="total"><span>{t.total}</span><strong><Price amount={product.price} currency={product.currency} /></strong><span className="fine">{all.shop.once}</span></div>
         {status === 'loading' || (status === 'out' && accountFirst === null) ? <p role="status" className="loading">{t.loading}</p>
           : status === 'out' && accountFirst ? <AuthForms buying /> : <Payment product={product} focus={signed.current && status === 'in'} />}
+        <p className="fine">{all.policies.before} <Link to="policies-refund">{all.policies.read}</Link></p>
         <p className="fine">{t.secure} {status === 'out' && accountFirst === false && <>{t.guest} <Link to="account">{t.signIn}</Link></>}</p>
         <ul className="pay-logos" aria-label={t.methods}>{PAY_LOGOS.map(([file, name]) => <li key={file}><img src={`/pay/${file}.svg`} width="38" height="24" alt={name} /></li>)}</ul>
       </div>

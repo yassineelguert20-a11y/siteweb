@@ -15,7 +15,7 @@ const { PG_BIN, POSTGREST, DENO } = process.env
 const root = new URL('../', import.meta.url).pathname
 const dir = mkdtempSync('/tmp/shefae-'); chmodSync(dir, 0o777)
 const SECRET = 'x'.repeat(40), PG = 5499, REST = 5498, GATE = 5497, PP = 5496, SHOP = 5489, AI = 5488
-const fnPort = { 'paypal-create-order': 5490, 'paypal-capture-order': 5491, 'paypal-webhook': 5492, 'store-order': 5493, 'shopify-checkout': 5494, 'shopify-webhook': 5495, admin: 5487, 'reading-email': 5486 }
+const fnPort = { 'paypal-create-order': 5490, 'paypal-capture-order': 5491, 'paypal-webhook': 5492, 'store-order': 5493, 'shopify-checkout': 5494, 'shopify-webhook': 5495, admin: 5487, 'reading-email': 5486, 'order-alert': 5485 }
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const jwt = (p) => { const d = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ exp: 4e9, ...p })}`; return `${d}.${createHmac('sha256', SECRET).update(d).digest('base64url')}` }
 const SERVICE = jwt({ role: 'service_role' }), ANON = jwt({ role: 'anon' })
@@ -78,6 +78,7 @@ async function gateway(q, r) {
     const res = await fetch(`http://localhost:${REST}${q.url.slice(8)}`, { method: q.method, headers: h, body: q.raw || undefined })
     r.writeHead(res.status, { 'content-type': res.headers.get('content-type') ?? 'application/json' }); return r.end(await res.text())
   }
+  if (q.url === `/auth/v1/admin/users/${A}` && tok === SERVICE) return send(r, 200, { id: A, email: 'a@test.dev' })
   if (q.url.startsWith('/auth/v1/admin/users')) return tok === SERVICE ? send(r, 200, { users: [A, B].map((id) => ({ id, email: `${id === A ? 'a' : 'b'}@test.dev`, created_at: '2026-12-01T00:00:00Z', user_metadata: {} })) }) : send(r, 401, {})
   if (q.url === '/auth/v1/user') { const id = [A, B].find((x) => userJwt(x) === tok); return id ? send(r, 200, { id, email: id === A ? 'a@test.dev' : 'b@test.dev', aud: 'authenticated' }) : send(r, 401, { msg: 'bad' }) }
   if (q.url.startsWith('/storage/v1/')) {
@@ -102,7 +103,7 @@ before(async () => {
     insert into auth.users values ('${A}'), ('${B}');
     create schema storage; create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
-  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql', '20261226_shopify.sql', '20261226_shopify_email.sql', '20261226_automatic.sql', '20261226_automatic_since.sql', '20261227_review.sql', '20261227_owner_page.sql', '20261227_visits.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8'))
+  for (const f of ['20261225_accounts.sql', '20261225_store.sql', '20261225_discover.sql', '20261225_tests.sql', '20261226_shopify.sql', '20261226_shopify_email.sql', '20261226_automatic.sql', '20261226_automatic_since.sql', '20261227_review.sql', '20261227_owner_page.sql', '20261227_visits.sql', '20261228_launch.sql']) psql(readFileSync(join(root, 'migrations', f), 'utf8').replace('create extension if not exists pg_net;', 'create schema net; create table net.sent (body jsonb); create function net.http_post(url text, body jsonb) returns bigint language sql as $f$ insert into net.sent values (body) returning 1::bigint $f$;'))
   writeFileSync(join(dir, 'rest.conf'), `db-uri = "postgres://authenticator@localhost:${PG}/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "${SECRET}"\nserver-port = ${REST}\n`)
   kids.push(spawn(POSTGREST, [join(dir, 'rest.conf')], { stdio: 'ignore' }))
   listen(PP, paypalServer); listen(SHOP, shopServer); listen(AI, aiServer); listen(GATE, gateway)
@@ -395,4 +396,19 @@ test('visits: one per visitor per day, the owner is not counted, only the owner 
   assert.equal(psql('select count(*) from visits'), '2')
   for (const tok of [ANON, userJwt(B)]) { assert.ok((await rest('visits', tok)).status >= 400); assert.ok((await rest('rpc/visit_days', tok, { method: 'POST', body: '{}' })).status >= 400) }
   assert.equal((await call('admin', { action: 'overview' }, A)).visits[0].people, 2)
+})
+
+test('launch: an order that is ready raises one alert with its id only; messages carry an address nobody else can read', async () => {
+  psql('delete from net.sent'); const o = await paid('dreams', 25)
+  assert.equal(psql('select count(*) from net.sent'), '0')
+  assert.equal((await call('store-order', { action: 'details', ...o, customer_name: 'سارة', details: { dream: 'بحر' } })).http, 200)
+  assert.deepEqual(JSON.parse(psql('select json_agg(body) from net.sent')), [{ order_id: o.order_id }])
+  assert.equal((await call('order-alert', { order_id: o.order_id })).sent, 0) // a test order
+  assert.equal((await call('order-alert', { order_id: B })).sent, 0)
+  psql(`update reviewers set alerts=true where user_id='${A}'; update orders set mode='live' where id='${o.order_id}'`)
+  assert.equal((await call('order-alert', { order_id: o.order_id })).error, 'email_off') // gets as far as sending
+  const send = (b) => rest('messages', ANON, { method: 'POST', body: JSON.stringify(b) })
+  assert.ok((await send({ name: 'x', message: 'y', email: 'x@test.dev' })).status < 300); assert.ok((await send({ name: 'x', message: 'y' })).status < 300)
+  assert.ok((await send({ name: 'x', message: 'y', email: 'nope' })).status >= 400); assert.ok((await rest('messages')).status >= 400)
+  assert.equal((await call('admin', { action: 'overview' }, A)).messages.find((m) => m.email)?.email, 'x@test.dev')
 })

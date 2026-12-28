@@ -16,6 +16,7 @@ import { OrderPage } from './pages/Order'
 import { AccountPage } from './pages/Account'
 import { Review } from './pages/Review'
 import { Admin } from './pages/Admin'
+import { Policies } from './pages/Policies'
 import { Shop } from './pages/Shop'
 import { AuthProvider } from './services/auth'
 import { countVisit } from './services/visits'
@@ -26,7 +27,7 @@ export type PageProps = { param: string }
 
 const views: Record<Page, ComponentType<PageProps>> = {
   home: Home, chart: ChartPage, love: Love, energy: Energy,
-  journal: JournalPage, contact: Contact, shop: Shop, test: TestPage, checkout: Checkout, order: OrderPage, account: AccountPage, review: Review, admin: Admin,
+  journal: JournalPage, contact: Contact, shop: Shop, test: TestPage, checkout: Checkout, order: OrderPage, account: AccountPage, review: Review, admin: Admin, policies: Policies,
 }
 
 function Shell() {
@@ -39,7 +40,7 @@ function Shell() {
   useEffect(() => { countVisit() }, [])
 
   useEffect(() => {
-    const name = page === 'test' ? t.home.discover.title : page === 'checkout' ? t.checkout.title : page === 'order' ? t.order.title : page === 'review' ? t.review.title : page === 'admin' ? t.admin.title : t.nav[page]
+    const name = page === 'test' ? t.home.discover.title : page === 'checkout' ? t.checkout.title : page === 'order' ? t.order.title : page === 'review' ? t.review.title : page === 'admin' ? t.admin.title : page === 'policies' ? t.policies.title : t.nav[page]
     document.title = page === 'home' ? t.brand : `${name} | ${t.brand}`
     // Links such as #love-compatibility go straight to that section.
     const target = param && !['test', 'checkout', 'order'].includes(page) ? document.getElementById(`${page}-${param}`) : null

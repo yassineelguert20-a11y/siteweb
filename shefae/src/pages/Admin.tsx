@@ -10,7 +10,7 @@ import { ReviewList } from './Review'
 interface Order { id: string; customer_email: string; product_name: string; amount: number; currency: string; mode: 'sandbox' | 'live'; status: OrderStatus; created_at: string; paid_at: string | null; reading: { status: ReadingStatus; submitted_at: string | null } | null }
 interface Person { id: string; email: string; name: string | null; created_at: string; last_seen: string | null; orders: number; spent: number }
 interface Item { id: string; name: string; description: string; price: number; currency: string; active: boolean }
-interface Data { people: Person[]; orders: Order[]; messages: { id: number; name: string; message: string; created_at: string }[]; products: Item[]; sales: { amount: number; at: string }[]; visits?: { day: string; people: number }[] }
+interface Data { people: Person[]; orders: Order[]; messages: { id: number; name: string; email?: string | null; message: string; created_at: string }[]; products: Item[]; sales: { amount: number; at: string }[]; visits?: { day: string; people: number }[] }
 
 const TABS = ['home', 'readings', 'orders', 'people', 'products', 'messages'] as const
 const PROMISE = 48 * 36e5 // the payment page promises the reading within 48 hours
@@ -152,7 +152,7 @@ export function Admin({ param }: { param: string }) {
     </>
     if (tab === 'people') return <><div className="adm-tools">{search}</div>{list(d.people.filter((p) => has(p.email, p.name)).map((p) => <PersonRow key={p.id} p={p} />))}</>
     if (tab === 'products') return <><p className="fine">{t.priceNote}</p>{list(d.products.map((p) => <ProductForm key={p.id} item={p} />))}</>
-    return list(d.messages.map((m) => <li key={m.id}><strong>{m.name}</strong><span className="fine"> {f.full(new Date(m.created_at))}</span><p className="adm-text">{m.message}</p></li>))
+    return list(d.messages.map((m) => <li key={m.id}><strong>{m.name}</strong><span className="fine"> {f.full(new Date(m.created_at))}</span>{m.email && <> <a className="more" href={`mailto:${m.email}`}><bdi dir="ltr">{m.email}</bdi></a></>}<p className="adm-text">{m.message}</p></li>))
   }
   return (
     <>

@@ -14,7 +14,7 @@ async function overview() {
     db.from('profiles').select('id, display_name'),
     db.from('orders').select('id, user_id, customer_email, product_name, amount, currency, mode, status, created_at, paid_at').order('created_at', { ascending: false }).limit(300),
     db.from('reading_requests').select('order_id, status, submitted_at, completed_at'),
-    db.from('messages').select('id, name, message, created_at').order('created_at', { ascending: false }).limit(100),
+    db.from('messages').select('id, name, email, message, created_at').order('created_at', { ascending: false }).limit(100),
     db.from('products').select('id, name, description, price, currency, active').order('sort'),
     db.from('orders').select('user_id, amount, currency, paid_at, created_at').eq('mode', 'live').eq('status', 'paid'),
     db.rpc('visit_days'),

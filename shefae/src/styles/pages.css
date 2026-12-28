@@ -236,3 +236,7 @@ shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 
 /* Accepted payment methods */
 .pay-logos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px } .pay-logos img { display: block; width: 46px; height: auto }
+
+/* Privacy, terms and refund */
+.policy { scroll-margin-top: 72px } .policy + .policy { padding-top: 0 } .policy h2 { margin-bottom: 8px } .policy h3 { margin: 24px 0 6px } .policy p { max-width: 42em; margin-bottom: 10px } .policy .fine { margin-top: 20px } .policy-nav { display: grid; gap: 6px }
+.foot-legal { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 12px }
