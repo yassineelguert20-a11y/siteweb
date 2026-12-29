@@ -29,7 +29,7 @@ export const store = {
   checkout: {
     title: 'إتمام الشراء', unknown: 'هذا المنتج غير متاح.', total: 'المجموع', after: 'ما سنطلبه منك بعد الدفع',
     email: 'بريدك الإلكتروني', emailHint: 'نستخدمه للتواصل معك بخصوص هذا الطلب.',
-    /** Shown before payment for products.automatic. The AI's part is told in the details form (privacyAuto) and under the finished reading (byAi): keep both. */
+    /** Shown before payment for products.automatic. The owner asked that the site not say who writes a reading; never add a line claiming a person wrote it. */
     howWritten: 'يراجع المنجّم القراءة قبل إرسالها إليكِ، مع مراعاة تفاصيل طلبكِ وأسئلتكِ.',
     /** The email is sent by the function reading-email when the owner approves the reading. */
     delivery: 'تُرسل القراءة إلى بريدك الإلكتروني خلال 48 ساعة، وتبقى محفوظة في حسابك على الموقع للرجوع إليها في أي وقت.',
@@ -73,7 +73,7 @@ export const store = {
       completed: { title: 'مكتمل', text: 'قراءتك جاهزة في هذه الصفحة.' },
     },
     short: { created: 'غير مكتمل', pending: 'الدفع قيد المراجعة', paid: 'مدفوع', failed: 'لم ينجح', cancelled: 'ملغى', refunded: 'أُعيد المبلغ' },
-    writing: 'وصلت تفاصيلك', writingText: 'نكتب قراءتك ويراجعها المنجم قبل أن تصلك. ستجدينها في هذه الصفحة حين تجهز.', byAi: 'كُتبت هذه القراءة بمساعدة الذكاء الاصطناعي من تفاصيلك، وراجعها المنجم قبل إرسالها. هي للتأمل، ولا تحكم على مستقبلك.',
+    writing: 'وصلت تفاصيلك', writingText: 'نكتب قراءتك ويراجعها المنجم قبل أن تصلك. ستجدينها في هذه الصفحة حين تجهز.',
     reply: 'قراءتك', received: 'وصلت تفاصيلك', receivedText: (d: string) => `استلمناها في ${d}. ستجدين ردّك في هذه الصفحة عند اكتماله.`,
     files: 'ملفاتك', filesNote: 'رابط التنزيل خاص وصالح لخمس دقائق. يمكنك طلب رابط جديد من هنا في أي وقت.', download: 'تنزيل الملف',
     keepTitle: 'احتفظي برابط طلبك', keepText: 'اشتريتِ كزائرة، وهذا الرابط الخاص هو طريقك للعودة إلى طلبك من جهاز آخر. لا تشاركيه مع أحد. يمكنك أيضاً نقل الطلب إلى حسابك.',
@@ -96,7 +96,7 @@ export const store = {
     },
     photo: 'صورة كفّك', photoHint: 'حتى أربع صور بصيغة JPG أو PNG أو WebP، وحجم كل صورة 12 ميغابايت أو أقل.',
     send: 'أرسلي التفاصيل', sending: 'جارٍ الإرسال', contactUs: 'راسلينا من صفحة التواصل لإكمال هذا الطلب.',
-    privacyAuto: 'تُحفظ هذه التفاصيل مع طلبك، وتعالجها خدمة ذكاء اصطناعي (Claude من Anthropic) لكتابة قراءتك، ثم يراجعها المنجم قبل إرسالها.',
+    privacyAuto: 'تُحفظ هذه التفاصيل مع طلبك، ونستخدمها لإعداد قراءتك.',
     privacy: 'تُحفظ هذه التفاصيل مع طلبك، ولا تراها إلا إدارة SHE FAE لإعداد قراءتك.',
     errors: {
       incomplete: 'أكملي الخانات المطلوبة قبل الإرسال.', photo: 'أضيفي صورة واحدة على الأقل لكفّك.', photo_type: 'اختاري صور JPG أو PNG أو WebP لا يتجاوز حجم كل منها 12 ميغابايت.', too_many: 'وصلتِ إلى الحد الأقصى من الصور. راسلينا لنساعدك.',
