@@ -8,30 +8,38 @@ import { currentUser, db, findOrder, json, must, readJson, Refusal, serve } from
 const PEOPLE = 1000
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 
+interface Paid { amount: number | string; payments?: { amount: number | string; status: string }[] | null }
+/** What the customer really paid. orders.amount is the normal price; a discount code on Shopify's page only shows in payments. */
+const received = (o: Paid) => {
+  const done = (o.payments ?? []).filter((p) => p.status === 'COMPLETED' || p.status === 'PARTIALLY_REFUNDED')
+  return done.length ? done.reduce((s, p) => s + Number(p.amount), 0) : Number(o.amount)
+}
+
 async function overview() {
   const [users, profiles, orders, readings, messages, products, paid, visits] = await Promise.all([
     db.auth.admin.listUsers({ page: 1, perPage: PEOPLE }),
     db.from('profiles').select('id, display_name'),
-    db.from('orders').select('id, user_id, customer_email, product_name, amount, currency, mode, status, created_at, paid_at').order('created_at', { ascending: false }).limit(300),
+    db.from('orders').select('id, user_id, customer_email, product_name, amount, currency, mode, status, created_at, paid_at, payments(amount, status)').order('created_at', { ascending: false }).limit(300),
     db.from('reading_requests').select('order_id, status, submitted_at, completed_at'),
     db.from('messages').select('id, name, email, message, created_at').order('created_at', { ascending: false }).limit(100),
     db.from('products').select('id, name, description, price, currency, active').order('sort'),
-    db.from('orders').select('user_id, amount, currency, paid_at, created_at').eq('mode', 'live').eq('status', 'paid'),
+    db.from('orders').select('user_id, amount, paid_at, created_at, payments(amount, status)').eq('mode', 'live').eq('status', 'paid'),
     db.rpc('visit_days'),
   ])
   if (users.error) throw new Error('users')
   const names = new Map((must(profiles) ?? []).map((p) => [p.id, p.display_name]))
   const stage = new Map((must(readings) ?? []).map((r) => [r.order_id, r]))
-  const live = must(paid) ?? []
+  // Orders made free by a discount code are not sales.
+  const live = (must(paid) ?? []).map((o) => ({ ...o, amount: received(o) })).filter((o) => o.amount > 0)
   return json({
     people: users.data.users.map((u) => {
       const mine = live.filter((o) => o.user_id === u.id)
-      return { id: u.id, email: u.email ?? '', name: names.get(u.id) || text(u.user_metadata?.name) || null, created_at: u.created_at, last_seen: u.last_sign_in_at ?? null, orders: mine.length, spent: mine.reduce((s, o) => s + Number(o.amount), 0) }
+      return { id: u.id, email: u.email ?? '', name: names.get(u.id) || text(u.user_metadata?.name) || null, created_at: u.created_at, last_seen: u.last_sign_in_at ?? null, orders: mine.length, spent: mine.reduce((s, o) => s + o.amount, 0) }
     }).sort((a, b) => b.created_at.localeCompare(a.created_at)),
-    orders: (must(orders) ?? []).map(({ user_id: _, ...o }) => ({ ...o, amount: Number(o.amount), reading: stage.get(o.id) ?? null })),
+    orders: (must(orders) ?? []).map(({ user_id: _, payments, ...o }) => ({ ...o, amount: o.status === 'paid' ? received({ amount: o.amount, payments }) : Number(o.amount), reading: stage.get(o.id) ?? null })),
     messages: must(messages) ?? [],
     products: (must(products) ?? []).map((p) => ({ ...p, price: Number(p.price) })),
-    sales: live.map((o) => ({ amount: Number(o.amount), at: o.paid_at ?? o.created_at })),
+    sales: live.map((o) => ({ amount: o.amount, at: o.paid_at ?? o.created_at })),
     visits: must(visits) ?? [],
   })
 }
