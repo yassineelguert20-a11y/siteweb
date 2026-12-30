@@ -15,6 +15,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!supabase) return
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION' && google.token) { setTimeout(() => finishGoogle(() => setStatus('out'))); return } // stays "loading" until Google's answer is checked
       const u = session?.user
       // Keep the same object while the person is the same, so token refreshes reload nothing.
       setAccount((old) => (!u ? null : old?.id === u.id && old.email === u.email ? old : { id: u.id, email: u.email ?? '' }))
@@ -61,9 +62,24 @@ const settings = () => (asked ??= fetch(`${supabaseEnv.url}/auth/v1/settings`, {
 const insideApp = /FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|; wv\)/i.test(navigator.userAgent)
 /** True once Google is switched on in Supabase (Authentication, Sign In / Providers). */
 export const googleOn = () => (insideApp ? Promise.resolve(false) : settings().then((s) => s?.external?.google === true))
+/** Google shows visitors the address it returns to. Going straight back to our own site shows shefaes.com instead of the Supabase address. Both values are public. */
+const DIRECT = { home: 'https://www.shefaes.com/', client: '417930683755-0u2r8v2c22q36s21e1o4rs206pv4oe4k.apps.googleusercontent.com' }
 export async function signInWithGoogle(): Outcome {
   google.leave()
+  const nonce = location.href.split(/[?#]/)[0] === DIRECT.home ? google.newNonce() : ''
+  if (nonce) {
+    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)))].map((b) => b.toString(16).padStart(2, '0')).join('')
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: DIRECT.client, redirect_uri: DIRECT.home, response_type: 'id_token', scope: 'openid email profile', nonce: hash, prompt: 'select_account' }))
+    return ''
+  }
   return code((await supabase!.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl(), queryParams: { prompt: 'select_account' } } })).error)
+}
+/** Supabase checks Google's signature and the one-time number, then opens the session. */
+async function finishGoogle(failed: () => void) {
+  const { token, nonce } = google
+  google.token = ''
+  const { error } = nonce ? await supabase!.auth.signInWithIdToken({ provider: 'google', token, nonce }) : { error: true }
+  if (error) { google.failed = true; failed() } else announce()
 }
 export const sendReset = async (email: string): Outcome =>
   code((await supabase!.auth.resetPasswordForEmail(email, { redirectTo: returnUrl() })).error)
