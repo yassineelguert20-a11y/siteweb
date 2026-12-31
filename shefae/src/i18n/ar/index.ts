@@ -8,5 +8,6 @@ import { admin } from './admin'
 import { policies } from './policies'
 import { tests } from './tests'
 import { marriage } from './marriage'
+import { moods } from './moods'
 
-export const ar = { ...ui, astrology, daily, dayEnergy: energy, review, admin, policies, tests, marriage, ...store }
+export const ar = { ...ui, astrology, daily, dayEnergy: energy, review, admin, policies, tests, marriage, moods, ...store }

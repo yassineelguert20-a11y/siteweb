@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import { Link } from '../router'
 import { matchOf, savedSign } from '../services/marriage'
+import { ReadingOffer } from './BuyLink'
 import { SignGlyph } from './SignGlyph'
 
 /** Her sign, the sign that suits her, and why. `children`: what stands below the text. */
@@ -21,6 +22,7 @@ export function MatchResult({ sign, children }: { sign: number; children?: React
         <p className="fine">{m.note}</p>
         {children}
       </div>
+      <ReadingOffer title={t.moods.match.title} productId="partner">{t.moods.match.text}</ReadingOffer>
     </div>
   )
 }

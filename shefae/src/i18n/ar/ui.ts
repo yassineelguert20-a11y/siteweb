@@ -19,9 +19,9 @@ export const ui = {
       title: 'اكتشفي نفسك',
       lead: 'خمسة اختبارات قصيرة. ابدئي بالذي يشغلك هذه الأيام.',
       items: [
-        { to: 'chart', art: 'chart', product: 'self_chart', title: 'خريطتي الفلكية', text: 'أين كانت الشمس والقمر والكواكب يوم ولدتِ.' },
-        { to: 'love', art: 'love', product: 'self_love', title: 'الحب والعلاقات', text: 'ما يقلقك في الحب، وما يطمئنك.' },
         { to: 'love-compatibility', art: 'marriage', product: 'self_marriage', title: 'الزواج والتوافق', text: 'أنتِ وهو: ما يجمعكما، وما تختلفان عليه كل مرة.' },
+        { to: 'love', art: 'love', product: 'self_love', title: 'الحب والعلاقات', text: 'ما يقلقك في الحب، وما يطمئنك.' },
+        { to: 'chart', art: 'chart', product: 'self_chart', title: 'خريطتي الفلكية', text: 'أين كانت الشمس والقمر والكواكب يوم ولدتِ.' },
         { to: 'shop', art: 'work', product: 'self_work', title: 'العمل والمال', text: 'العمل الذي يناسبك، والعمل الذي يستنزفك.' },
         { to: 'shop', art: 'self', product: 'self_discovery', title: 'الشخصية واكتشاف الذات', text: 'ستة أسئلة عن طباعك، ولا توجد إجابة خاطئة.' },
       ],

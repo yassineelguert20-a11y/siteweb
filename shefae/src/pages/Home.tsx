@@ -40,14 +40,14 @@ export function Home() {
         </div>
       </section>
 
+      <MarriageMatch />
+
       <section className="band" id="discover">
         <div className="wrap">
           <div className="sec-head"><h2>{h.discover.title}</h2><p>{h.discover.lead}</p></div>
           <Doors />
         </div>
       </section>
-
-      <MarriageMatch />
 
       <Services />
 

@@ -18,6 +18,11 @@ export interface OrderView {
 // ── Products ──
 /** The short readings behind the "Discover yourself" doors. They have their own section. */
 export const isDoor = (p: { id: string }) => p.id.startsWith('self_')
+/** The personal readings, love first. */
+const FIRST = ['partner', 'chart', 'dreams', 'energy'], place = (id: string) => (FIRST.indexOf(id) + 1 || 99)
+export const readingsOf = (all: Product[]) => all.filter((p) => !isDoor(p)).sort((a, b) => place(a.id) - place(b.id))
+/** The reading that continues a finished test. */
+export const readingAfter = (test: string): 'partner' | 'chart' => (test === 'self_love' || test === 'self_marriage' ? 'partner' : 'chart')
 
 let cache: Promise<Product[]> | null = null
 const loadProducts = () => (cache ??= (async () => {

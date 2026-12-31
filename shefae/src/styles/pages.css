@@ -164,14 +164,27 @@ input[type=file] { padding: 12px 16px } input[type=file]::file-selector-button {
 
 /* Services prepared by a person */
 .by-human { display: inline-block; margin-top: 8px; padding: 3px 14px; border-radius: 99px; background: var(--lavender); color: var(--ink); font-size: 14px; line-height: 1.7 }
-.services .by-human { background: var(--ivory) }
 
-/* One-time services */
-.services li { display: grid; grid-template-columns: minmax(0, 1fr) 15em auto; gap: 14px clamp(24px, 4vw, 56px); align-items: center; padding: 24px 0; border-top: 1px solid rgb(120 107 100 / .45) }
-.services h3 { font-size: 22px; font-weight: 400 } .services p { color: var(--soft); max-width: 36em }
-@media (max-width: 860px) { .services li { grid-template-columns: minmax(0, 1fr) auto } .services li > div:first-child { grid-column: 1 / -1 } }
-@media (max-width: 480px) { .services li { grid-template-columns: minmax(0, 1fr) } .services .btn { justify-self: start } }
-.sec-head.long { display: grid; gap: 14px } .sec-head.long p { max-width: 46em; font-size: 18px; line-height: 2 }
+/* Personal readings: what is on her mind, one question, a hint */
+.moods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px clamp(14px, 2.2vw, 32px) }
+.moods button { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: center; cursor: pointer }
+.moods .arch { height: auto; aspect-ratio: 200 / 230; outline: 2px solid transparent; outline-offset: 5px; transition: outline-color .3s }
+.moods .partner .arch { background: #EBDCD8 } .moods .energy .arch { background: var(--ivory) } .moods .dreams .arch { background: #C9BFDB }
+.moods button:hover .arch svg { transform: scale(1.05) } .moods [aria-pressed=true] .arch { outline-color: var(--brown-deep) }
+.moods strong { display: block; margin-top: 18px; font: 500 19px/1.5 var(--head) } .mood-name { display: block; margin-top: 4px; font-size: 15px; line-height: 1.7; color: var(--soft) }
+.moods ~ .more { margin-top: 28px }
+.mood-panel { display: grid; gap: 28px; margin: 40px 0 20px; padding: clamp(26px, 4.5vw, 56px); background: var(--ivory); border-radius: 4px 64px 4px 64px; scroll-margin-top: 96px; animation: rise .7s var(--ease) }
+.mood-panel h3:focus { outline: none } .mood-panel > h3, .mood-hint h3 { font-size: clamp(23px, 2.6vw, 31px); font-weight: 400; line-height: 1.6 }
+.mood-answers { display: flex; flex-wrap: wrap; gap: 12px } .mood-answers button { min-height: 54px; padding: 10px 24px; border: 1px solid var(--brown); border-radius: 99px; background: transparent; font-size: 17px; line-height: 1.6; text-align: start; cursor: pointer; transition: background .25s, color .25s, border-color .25s } @media (hover: hover) { .mood-answers button:hover { background: var(--brown-deep); border-color: var(--brown-deep); color: var(--ivory) } }
+.mood-hint > span { font-size: 15.5px; color: var(--soft) } .mood-hint h3 { max-width: 28em }
+.mood-more { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 32px clamp(28px, 5vw, 72px); align-items: center }
+.sample { display: grid; gap: 10px; margin: 0; padding: clamp(20px, 2.6vw, 30px); background: var(--lavender); border-radius: 4px 32px 4px 32px } .sample figcaption { justify-self: start; padding: 2px 14px; border-radius: 99px; background: var(--ivory); font-size: 14.5px; font-weight: 600 }
+.sample-ask { font-size: 16px } .sample-ask span { color: var(--soft) } .sample blockquote { font-size: 18px; line-height: 2 } .sample .fine { font-size: 14px }
+.mood-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding-top: 26px; border-top: 1px solid var(--line) } .mood-buy > div { margin-inline-end: auto } .mood-buy div strong { display: block; font: 500 19px/1.5 var(--head) } .mood-buy div span { font: 400 22px/1.5 var(--head) }
+.sample-more { width: 100%; border: 0 } .sample-more summary { min-height: 48px; font: 600 16px/1.6 var(--body); justify-content: flex-start } .sample-more summary::after { margin-inline-start: 0 }
+.match .gate { grid-column: 1 / -1 } .result ~ .gate { margin-top: 48px; background: var(--lavender) }
+@media (max-width: 860px) { .mood-more { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 700px) { .moods { grid-template-columns: repeat(2, minmax(0, 1fr)) } .moods strong { font-size: 17.5px } .mood-answers { display: grid } .mood-buy .btn { width: 100%; order: 2 } .mood-buy .text-btn { order: 3; margin-inline: auto } }
 
 /* The "Discover yourself" tests */
 .test-progress { display: grid; gap: 8px; color: var(--soft); font-size: 15px } .test-progress progress { width: 100%; height: 6px; border: 0; border-radius: 99px; overflow: hidden; background: var(--lavender); appearance: none } .test-progress progress::-webkit-progress-bar { background: var(--lavender) } .test-progress progress::-webkit-progress-value { background: var(--brown); border-radius: 99px } .test-progress progress::-moz-progress-bar { background: var(--brown) }
