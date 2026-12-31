@@ -82,9 +82,9 @@ input:not([type=checkbox]):focus, select:focus, textarea:focus { box-shadow: 0 0
 /* ── Scrolling: pictures open like an arch while settling from a slight zoom; content rises. Older browsers simply show everything. ── */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .doors .arch, .products .arch, .moods .arch { animation: unveil linear both; animation-timeline: view(); animation-range: entry 5% entry 75% }
-    .doors .arch svg, .products .arch svg, .moods .arch svg { animation: zoom linear both; animation-timeline: view(); animation-range: entry 5% cover 50% }
-    .band .sec-head, .band > .wrap > h2, .split > h2, .invite > *, .feature, .door > a > :not(.arch), .product-body, .moods li, .reading-rows li, .articles li,
+    .doors .arch, .products .arch { animation: unveil linear both; animation-timeline: view(); animation-range: entry 5% entry 75% }
+    .doors .arch svg, .products .arch svg { animation: zoom linear both; animation-timeline: view(); animation-range: entry 5% cover 50% }
+    .band .sec-head, .band > .wrap > h2, .split > h2, .invite > *, .feature, .door > a > :not(.arch), .product-body, .ask-box, .reading-rows li, .articles li,
     .daily article, .reading-full, .keys > *, .week li, .entries li, .steps li, .interp details, .prose > *, .compat, .gate, .three li, .result section, .foot-grid > * {
       animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 50%
     }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { supabaseEnv } from '../config'
+import { question } from './question'
 import { emailLink, google, resetKey, returnUrl, supabase } from './supabase'
 
 export interface Account { id: string; email: string }
@@ -95,6 +96,7 @@ export async function setPassword(password: string): Outcome {
 export async function signOut() {
   await supabase!.auth.signOut({ scope: 'local' })
   // Order links kept in this browser stay: guests need them, and they open nothing without their secret.
+  question.clear()
   try { sessionStorage.clear() } catch { /* storage blocked */ }
   // Reload so that nothing personal stays in memory on a shared device.
   location.hash = 'home'

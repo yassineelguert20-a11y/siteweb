@@ -3,7 +3,7 @@ import { readingsOf, useProducts } from '../services/store'
 import { ArchArt, artFor } from './ArchArt'
 import { BuyLink, ProductsState } from './BuyLink'
 import { Price } from './Price'
-import { Sample } from './Services'
+import { Sample } from './Sample'
 import type { MoodId } from '../i18n/ar/moods'
 
 /** The readings prepared by the consultant, each with its picture. Used by the shop. */

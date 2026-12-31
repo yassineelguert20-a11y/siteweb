@@ -57,18 +57,18 @@ export function MarriageMatch() {
   const restart = () => { touched.current = true; move.current = false; waiting.clear(); setAsked(false); setSaved('') }
 
   return (
-    <section className="band rose" id="home-marriage"><div className="wrap">
+    <section className="band rose slim" id="home-marriage"><div className="wrap">
       <div className="sec-head"><h2>{m.title}</h2><p>{m.lead}</p></div>
       <div className="match-step" ref={box}>
         {step === 'pick' && <form noValidate onSubmit={submit}>
           <fieldset className="signs"><legend className="sr">{m.choose}</legend>
             {signs.map((s, i) => (
               <label key={s.name}><input type="radio" name="marriage-sign" value={i} checked={pick === i} onChange={() => { touched.current = true; setPick(i); setError('') }} />
-                <span className="arch"><SignGlyph sign={i} /></span><strong>{s.name}</strong><small>{m.dates[i]}</small></label>
+                <span className="chip"><SignGlyph sign={i} /><strong>{s.name}</strong></span><span className="sr">{m.dates[i]}</span></label>
             ))}
           </fieldset>
           <p role="alert" className="error">{error}</p>
-          <div className="row"><button className="btn">{m.submit}</button>{!id && <span className="fine">{m.free}</span>}</div>
+          <div className="row"><button className="btn">{m.submit}</button><span className="fine">{pick !== null ? `${signs[pick].name}: ${m.dates[pick]}` : id ? '' : m.free}</span></div>
         </form>}
         {step === 'wait' && <p role="status" className="loading">{t.journal.loading}</p>}
         {step === 'gate' && <div className="match-gate">

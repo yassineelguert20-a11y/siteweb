@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useT } from '../i18n'
 import { useAuth } from '../services/auth'
 import { loadProfile } from '../services/profile'
+import { question } from '../services/question'
 import { callStore, errorCode, orderKeys } from '../services/store'
 import { useStoredState } from '../services/storage'
 import { supabase } from '../services/supabase'
@@ -17,9 +18,12 @@ const forms: Record<string, { birth?: boolean; photo?: boolean; fields: { id: st
 const types = ['image/jpeg', 'image/png', 'image/webp']
 const blank = { customer_name: '', birth_date: '', birth_time: '', birth_place: '', time_unknown: false, details: {} as Record<string, string> }
 
+/** The question she wrote on the home page is already in its place. */
+const first = (id: string, items: object) => { const field = (items as Record<string, { field: string }>)[id]?.field, text = question.of(id); return field && text ? { ...blank, details: { [field]: text } } : blank }
+
 export function ReadingForm({ orderId, productId, automatic, done }: { orderId: string; productId: string; automatic?: boolean; done: () => void }) {
   const all = useT(), t = all.reading, c = all.chart, form = forms[productId], { account } = useAuth()
-  const [v, setV] = useStoredState(`shefae.reading.${orderId}`, blank, 'session')
+  const [v, setV] = useStoredState(`shefae.reading.${orderId}`, first(productId, all.moods.items), 'session')
   const [photos, setPhotos] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -44,7 +48,8 @@ export function ReadingForm({ orderId, productId, automatic, done }: { orderId: 
         paths.push(slot.path)
       }
       await callStore('store-order', { action: 'details', ...orderKeys(orderId), ...v, photos: paths })
-      setV(blank); done()
+      setV(blank); if (question.of(productId)) question.clear()
+      done()
     } catch (e) {
       const code = errorCode(e)
       if (code === 'already_sent') return done()

@@ -1,3 +1,4 @@
+import { question } from '../services/question'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
 import { Link } from '../router'
@@ -238,13 +239,15 @@ export function Checkout({ param }: PageProps) {
   // A test result is sold only after the test: without answers there is nothing to write.
   if (isDoor(product) && !testReady(readTest(product.id), product.id)) return <PageHead tone="rose" title={product.name} lead={all.tests.infoLead}><Link className="btn" to={`test-${product.id}`}>{all.tests.start}</Link></PageHead>
   const door = isDoor(product) ? all.tests.items[product.id as keyof typeof all.tests.items] : null
+  const asked = question.of(product.id)
   const needs = door?.includes ?? (all.reading.needs as Record<string, readonly string[]>)[product.id]
   return (
     <section className="page-head rose"><div className="wrap checkout">
       <div className="summary">
         <span className={`arch ${product.id}`}><ArchArt id={artFor(product.id)} /></span>
         <div><h1>{product.name}</h1><p>{product.description}</p>
-          {needs && <><h2>{door ? all.tests.includes : t.after}</h2><ul className="ticks">{needs.map((n) => <li key={n}>{n}</li>)}</ul></>}{door && <p className="fine">{all.tests.auto}</p>}{product.automatic && <p className="fine">{t.howWritten}</p>}{!door && product.kind === 'reading' && <p className="fine">{t.delivery}</p>}</div>
+          {needs && <><h2>{door ? all.tests.includes : t.after}</h2><ul className="ticks">{needs.map((n) => <li key={n}>{n}</li>)}</ul></>}{door && <p className="fine">{all.tests.auto}</p>}{product.automatic && <p className="fine">{t.howWritten}</p>}{!door && product.kind === 'reading' && <p className="fine">{t.delivery}</p>}
+          {asked && <div className="asked"><h2>{all.moods.question}</h2><p className="ask-q">{asked}</p><p className="fine">{all.moods.kept}</p></div>}</div>
       </div>
       <div className="birth">
         <div className="total"><span>{t.total}</span><strong><Price amount={product.price} currency={product.currency} /></strong><span className="fine">{all.shop.once}</span></div>
