@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useFormat, useT } from '../i18n'
 import { Link } from '../router'
 import { skyAt } from '../services/sky'
+import { useToday } from '../services/today'
 import { Doors } from '../components/Doors'
 import { Garden } from '../components/Garden'
 import { HeroSky } from '../components/HeroSky'
@@ -14,7 +15,7 @@ import { Services } from '../components/Services'
 
 export function Home() {
   const t = useT(), h = t.home, f = useFormat()
-  const now = useMemo(() => new Date(), [])
+  const now = useToday()
   const sky = useMemo(() => skyAt(now), [now])
   const day = useMemo(() => energyOf(now), [now])
   return (
@@ -34,8 +35,8 @@ export function Home() {
       <section className="band sage today">
         <div className="wrap">
           <div className="sec-head"><h2>{h.energy.title}</h2><p>{f.day(now)}</p></div>
-          <DayScore day={day} />
-          <DailyPanels sky={sky} />
+          <DayScore day={day} now={now} />
+          <DailyPanels sky={sky} now={now} />
           <Link className="more" to="energy">{h.energy.more}</Link>
         </div>
       </section>
