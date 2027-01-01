@@ -27,7 +27,6 @@ export function Love() {
           <div className="picks">{pick('sign-you', c.you, you, setYou)}{pick('sign-other', c.other, other, setOther)}</div>
           <dl aria-live="polite"><div><dt>{c.gift}</dt><dd>{pair.gift}</dd></div><div><dt>{c.care}</dt><dd>{pair.care}</dd></div><div><dt>{c.talk}</dt><dd>{pair.talk}</dd></div></dl>
         </div>
-        <p className="fine">{c.note}</p>
       </div></section>
       <section className="band"><div className="wrap">
         <ReadingOffer title={l.premium.title} productId="chart">{l.premium.text}</ReadingOffer>

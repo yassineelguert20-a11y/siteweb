@@ -19,7 +19,6 @@ export function MatchResult({ sign, children }: { sign: number; children?: React
         <h3 tabIndex={-1}>{signs[sign].name} و{signs[match].name}</h3>
         <p>{text.why}</p>
         <h4>{m.care}</h4><p>{text.care}</p>
-        <p className="fine">{m.note}</p>
         {children}
       </div>
       <ReadingOffer title={t.moods.match.title} productId="partner">{t.moods.match.text}</ReadingOffer>

@@ -87,7 +87,6 @@ function YearResult({ b, restart }: { b: Birth; restart: () => void }) {
           <Link className="btn" to="checkout-chart" onClick={() => question.set('chart', y.offer.question)}>{y.offer.cta}</Link>
           {test && <Link className="year-small" to="test-self_marriage">{y.offer.small}، <Price amount={test.price} currency={test.currency} /></Link>}</div>
       </aside>}
-      <p className="fine">{y.note}</p>
       <div className="row"><button type="button" className="btn quiet" onClick={restart}>{y.again}</button></div>
     </div>
   )
