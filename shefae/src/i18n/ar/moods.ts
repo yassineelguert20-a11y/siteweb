@@ -20,7 +20,7 @@ const items: Record<MoodId, Mood> = {
 export const moods = {
   items,
   lead: 'اكتبي سؤالكِ حول أي جانب من حياتكِ، لتصلكِ الإجابة من خلال قراءة فلكية مخصّصة لكِ، يراجعها المنجّم قبل إرسالها.',
-  question: 'سؤالك', about: 'عن ماذا تسألين؟', pay: 'ادفعي واحصلي على الإجابة', empty: 'اكتبي سؤالك أولاً.',
+  question: 'سؤالك', about: 'عن ماذا تسألين؟', pay: 'احصلي على قراءتك', empty: 'اكتبي سؤالك أولاً.',
   kept: 'سؤالك محفوظ. بعد الدفع نطلب منك بعض التفاصيل، ثم نبدأ بالإجابة.',
   sample: 'مثال', sampleNote: 'مثال للتوضيح، وليس رسالة زبونة.', wrote: 'لو كتبتِ لنا', reply: 'فقد نجيبك هكذا', readSample: 'اقرئي مثالاً',
   /** Under a finished $10 test: the reading that continues it. */
