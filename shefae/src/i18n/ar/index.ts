@@ -10,5 +10,6 @@ import { tests } from './tests'
 import { marriage } from './marriage'
 import { moods } from './moods'
 import { fresh } from './fresh'
+import { year } from './year'
 
-export const ar = { ...ui, astrology, daily, dayEnergy: energy, review, admin, policies, tests, marriage, moods, fresh, ...store }
+export const ar = { ...ui, astrology, daily, dayEnergy: energy, review, admin, policies, tests, marriage, moods, fresh, year, ...store }

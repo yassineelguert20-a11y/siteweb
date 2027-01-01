@@ -11,6 +11,7 @@ import { energyOf } from '../services/energy'
 import { DailyPanels } from '../components/DailyPanels'
 import { MarriageMatch } from '../components/MarriageMatch'
 import { MoonWeek } from '../components/MoonWeek'
+import { YearAhead } from '../components/YearAhead'
 import { Services } from '../components/Services'
 
 export function Home() {
@@ -40,6 +41,8 @@ export function Home() {
           <Link className="more" to="energy">{h.energy.more}</Link>
         </div>
       </section>
+
+      <YearAhead />
 
       <MarriageMatch />
 

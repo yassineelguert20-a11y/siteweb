@@ -260,6 +260,18 @@ shopify-checkout::part(overlay) { background: rgb(94 82 76 / .82) }
 .ask-done { margin-bottom: 28px } .ask-done > div { padding: 18px 0; border-top: 1px solid var(--line) }
 
 
+/* What does 2027 hold for you? */
+.year-form { grid-template-columns: repeat(3, minmax(0, 1fr)) } #root .year-form.birth { padding: 0; background: none } .year-form > .field { grid-column: span 1 }
+.year-gate { max-width: 640px; margin-inline: auto }
+.year { display: grid; gap: clamp(24px, 3vw, 36px) } .year h4 { margin: 0 0 6px; font: 600 16px/1.7 var(--body); color: var(--soft) } .year section p { font-size: 17.5px; line-height: 2; max-width: 36em }
+.year header { display: flex; align-items: center; gap: 24px } .year header .arch { flex: none; display: grid; place-items: center; width: 84px; height: 100px; background: var(--brown-deep); color: var(--ivory) } .year header .arch svg { width: 44px; height: 44px; margin-top: 8px }
+.year header h3 { font-size: clamp(26px, 3.2vw, 38px); font-weight: 400 } .year header h3:focus { outline: none } .year header p { color: var(--soft) }
+.year-halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--ivory); border-radius: 4px 56px 4px 56px } .year-halves section { padding: clamp(24px, 3.4vw, 40px) } .year-halves section + section { border-inline-start: 1px solid var(--line) }
+.year-rest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 56px) } .year-rest section p { font-size: 16.5px; line-height: 1.95 } .year dl { display: grid; gap: 8px } .year dt { font-weight: 600 } .year dd { line-height: 1.9 }
+.year .gate { background: #FFFDF9 } .year-small { font-size: 15px; line-height: 1.7 }
+@media (max-width: 860px) { .year-rest, .year-halves { grid-template-columns: minmax(0, 1fr) } .year-halves section + section { border-inline-start: 0; border-top: 1px solid var(--line) } }
+@media (max-width: 640px) { .year-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px } .year-form > .field:nth-child(3) { grid-column: 1 / -1 } .year-form .btn { width: 100% } .year header { gap: 16px } .year header .arch { width: 66px; height: 80px } }
+
 /* Which sign suits you for marriage? */
 .match-step { scroll-margin-top: 96px } .match-step .error:empty { display: none }
 .sign-glyph { width: 100%; height: 100%; display: block; overflow: visible }
