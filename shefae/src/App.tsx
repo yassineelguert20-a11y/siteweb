@@ -48,6 +48,15 @@ function Shell() {
     else scrollTo(0, 0)
     if (!first.current) main.current?.focus({ preventScroll: true })
     first.current = false
+    if (!target) return
+    // Sections above it may still be loading: stay on it while they grow, until she moves the page herself.
+    const grow = new ResizeObserver(() => target.scrollIntoView({ behavior: 'instant' }))
+    const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+    const stop = () => { grow.disconnect(); clearTimeout(timer); moves.forEach((m) => removeEventListener(m, stop)) }
+    const timer = setTimeout(stop, 6000)
+    moves.forEach((m) => addEventListener(m, stop, { passive: true }))
+    if (main.current) grow.observe(main.current)
+    return stop
   }, [page, param, t])
 
   return (
