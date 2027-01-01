@@ -44,8 +44,6 @@ export function Home() {
 
       <YearAhead />
 
-      <MarriageMatch />
-
       <section className="band" id="discover">
         <div className="wrap">
           <div className="sec-head"><h2>{h.discover.title}</h2><p>{h.discover.lead}</p></div>
@@ -54,6 +52,8 @@ export function Home() {
       </section>
 
       <Services />
+
+      <MarriageMatch />
 
       <MoonWeek now={now} sky={sky} />
 
